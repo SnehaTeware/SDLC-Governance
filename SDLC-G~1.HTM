@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CitiusTech — SDLC Governance Tool</title>
+<style>
+  :root{--bg:#eef1f7;--panel:#ffffff;--panel2:#f5f7fb;--line:#dfe4ee;--txt:#1f2a3d;--muted:#64748b;--brand:#3f6fe0;--brand2:#7256e0;--green:#22a05a;--amber:#e0900f;--red:#e0475a;--grey:#7a869c;--radius:14px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+  a{color:inherit;text-decoration:none}
+  .app{display:flex;min-height:100vh}
+  .side{width:238px;background:linear-gradient(180deg,#141b2b,#101623);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+  .logo{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
+  .logo .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+  .logo b{font-size:13.5px;line-height:1.15}.logo span{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+  .nav{margin-top:4px;display:flex;flex-direction:column;gap:3px}
+  .nav button{display:flex;align-items:center;gap:11px;width:100%;background:none;border:none;color:var(--muted);padding:11px 12px;border-radius:10px;cursor:pointer;font-size:13px;text-align:left;font-weight:500}
+  .nav button .ic{width:18px;text-align:center;font-size:15px}
+  .nav button:hover{background:#1b2437;color:var(--txt)}
+  .nav button.active{background:linear-gradient(90deg,rgba(91,140,255,.22),rgba(124,92,255,.10));color:#fff;box-shadow:inset 2px 0 0 var(--brand)}
+  .side .navlbl{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--grey);padding:12px 12px 4px;font-weight:700}
+  .side .foot{margin-top:auto;font-size:11px;color:var(--grey);padding:10px 8px;border-top:1px solid var(--line)}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:16px 26px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+  .top h1{font-size:17px;font-weight:700}.top .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .top .who{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
+  .top .who .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--brand2),var(--brand));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+  .content{padding:22px 26px;max-width:1260px}
+  .grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:14px;font-weight:600}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden}
+  .kpi .lab{font-size:12px;color:var(--muted);font-weight:500}.kpi .val{font-size:30px;font-weight:800;margin-top:8px;letter-spacing:-.5px}
+  .kpi .tag{font-size:11.5px;margin-top:6px;color:var(--muted)}.kpi .bar{position:absolute;left:0;top:0;bottom:0;width:4px}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+  .b-green{background:rgba(47,191,113,.16);color:#5fe3a1}.b-amber{background:rgba(245,166,35,.16);color:#ffc45f}
+  .b-red{background:rgba(255,90,106,.16);color:#ff8a95}.b-grey{background:rgba(148,163,188,.15);color:#b6c1d6}.b-blue{background:rgba(91,140,255,.16);color:#9db8ff}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600}
+  td{padding:12px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+  tr.rowc{cursor:pointer}tr.rowc:hover td{background:#1b2438}
+  .prog{height:7px;background:#26314a;border-radius:6px;overflow:hidden;min-width:90px}
+  .prog i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+  .muted{color:var(--muted)}.small{font-size:12px}
+  .heat{display:grid;grid-template-columns:170px repeat(4,1fr);gap:6px;font-size:12px}
+  .heat .hh{color:var(--muted);font-weight:600;padding:6px;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+  .heat .cell{padding:12px 8px;border-radius:9px;text-align:center;font-weight:700}
+  .heat .rl{padding:12px 4px;color:var(--muted);font-weight:600;display:flex;align-items:center;font-size:11.5px}
+  .phase{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden;background:var(--panel2)}
+  .phase .ph-head{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer}
+  .phase .ph-head:hover{background:#212c42}
+  .ph-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
+  .ph-title{flex:1}.ph-title b{font-size:14px}.ph-title .pm{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .ph-body{padding:6px 16px 16px 60px;display:none}.phase.open .ph-body{display:block}
+  .art{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  .art .an{flex:1}.art .an .sub{font-size:11px;color:var(--muted)}
+  .caret{color:var(--muted);transition:transform .15s}.phase.open .caret{transform:rotate(90deg)}
+  .crit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .crit .cbox{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+  .crit .cbox .lb{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;margin-bottom:6px}
+  .crit .cbox .li{font-size:12px;color:#cdd8ef;padding:2px 0;display:flex;gap:6px}
+  .stsel{background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--txt);font-size:12px;padding:6px 8px;font-family:inherit;cursor:pointer}
+  .rmkwrap{padding:2px 0 8px 18px}
+  .reqlbl{font-size:10.5px;color:#ff8a95;margin-bottom:4px;font-weight:700}
+  .okrmk{font-size:10.5px;color:#5fe3a1;margin-bottom:4px;font-weight:700}
+  .rmk{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--txt);font-size:12px;padding:8px 10px;font-family:inherit}
+  .rmk:focus{outline:none;border-color:var(--brand)}
+  .rmk.req{border-color:var(--red);background:rgba(255,90,106,.06)}
+  .rmk::placeholder{color:#6b7690}
+  .dev{border:1px solid var(--line);border-left-width:4px;border-radius:11px;padding:15px 17px;margin-bottom:12px;background:var(--panel)}
+  .dev.risk-high{border-left-color:var(--red)}.dev.risk-med{border-left-color:var(--amber)}.dev.risk-low{border-left-color:var(--brand)}
+  .dev .dh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .dev .dh b{font-size:14px}.dev .meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .dev .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+  .dev .box{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+  .dev .box.rmkbox{grid-column:1/3}
+  .dev .box .lb{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px;font-weight:600}
+  .dev .box .tx{font-size:12.5px;line-height:1.5}.rec{color:#9db8ff}.rmkmiss{color:#ff8a95}
+  .field{margin-bottom:16px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px;font-weight:600}
+  .field input,.field select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px 12px;color:var(--txt);font-size:13.5px;font-family:inherit}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--brand)}
+  .modelpick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .mopt{border:1px solid var(--line);border-radius:11px;padding:13px;cursor:pointer;background:var(--panel2);transition:.12s}
+  .mopt:hover{border-color:var(--brand)}
+  .mopt.sel{border-color:var(--brand);background:linear-gradient(135deg,rgba(91,140,255,.14),rgba(124,92,255,.07));box-shadow:0 0 0 1px var(--brand)}
+  .mopt .mi{font-size:20px}.mopt b{display:block;font-size:12.5px;margin-top:6px}.mopt .md{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .btn{background:linear-gradient(135deg,var(--brand),var(--brand2));border:none;color:#fff;padding:12px 20px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit}
+  .btn:hover{filter:brightness(1.08)}.btn.ghost{background:none;border:1px solid var(--line);color:var(--muted)}
+  .banner{border:1px solid #2c3a5c;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:13px;color:#c4d2f0;display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,rgba(91,140,255,.13),rgba(124,92,255,.07))}
+  .filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .filt{padding:7px 13px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;font-size:12px;font-weight:600}
+  .filt.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .split{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}
+  .setup-grid{grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .drop{border:2px dashed #34405f;border-radius:14px;padding:34px;text-align:center;background:var(--panel2);cursor:pointer;transition:.15s}
+  .drop:hover{border-color:var(--brand);background:#1f2a40}
+  .drop .di{font-size:34px}.drop b{display:block;margin-top:10px;font-size:14px}.drop .ds{font-size:12px;color:var(--muted);margin-top:5px}
+  .filepill{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px 15px;margin-top:14px}
+  .filepill .fi{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#3a5bd0,#6b4fd0);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800}
+  .steps{display:flex;gap:8px;margin:0 0 20px}
+  .step{flex:1;padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;font-weight:600}
+  .step.on{border-color:var(--brand);color:#fff;background:linear-gradient(135deg,rgba(91,140,255,.14),rgba(124,92,255,.07))}
+  .step.done{color:#5fe3a1;border-color:#2f6b4e}
+  .step .sn{width:20px;height:20px;border-radius:50%;background:#26314a;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+  .step.on .sn{background:var(--brand)}.step.done .sn{background:var(--green);color:#08101f}
+  .exrow{display:flex;padding:10px 0;border-bottom:1px solid var(--line);gap:14px}
+  .exrow .k{width:150px;color:var(--muted);font-size:12px;font-weight:600;flex-shrink:0}.exrow .v{font-size:13px;line-height:1.5}
+  .confbar{height:9px;background:#26314a;border-radius:6px;overflow:hidden;flex:1}.confbar i{display:block;height:100%;border-radius:6px}
+  .classrow{display:flex;align-items:center;gap:12px;padding:9px 0}
+  .classrow .cn{width:210px;font-size:13px;font-weight:600}.classrow .cp{width:46px;text-align:right;font-size:12px;color:var(--muted);font-weight:700}
+  .chip{display:inline-block;background:#222d44;border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:11px;color:#b6c1d6;margin:3px 4px 0 0}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.split,.setup-grid{grid-template-columns:1fr}.modelpick{grid-template-columns:1fr 1fr}}
+  /* ===== light theme overrides ===== */
+  .side{background:linear-gradient(180deg,#ffffff,#f6f8fc)}
+  .nav button:hover{background:#eef2fb;color:var(--txt)}
+  .nav button.active{background:linear-gradient(90deg,rgba(63,111,224,.14),rgba(114,86,224,.08));color:var(--brand)}
+  .prog{background:#e6eaf2}
+  .phase .ph-head:hover{background:#f0f3fa}
+  .crit .cbox .li{color:#3c4a63}
+  .rec{color:#2f5fd0}
+  .rmkmiss{color:#c4384a}
+  .banner{color:#33456b;border-color:#cdd8ef}
+  tr.rowc:hover td{background:#eef2fb}
+  .drop{border:2px dashed #c6cfe0}
+  .drop:hover{border-color:var(--brand);background:#eef2fb}
+  .step.on{color:var(--brand)}
+  .step.on .sn{color:#fff}
+  .step .sn{background:#e6eaf2}
+  .step.done{color:#17864a;border-color:#bfe3cd}
+  .confbar{background:#e6eaf2}
+  .chip{background:#eef2f8;color:#47536b;border:1px solid var(--line)}
+  .reqlbl{color:#c4384a}
+  .okrmk{color:#17864a}
+  .b-green{background:rgba(34,160,90,.14);color:#17864a}
+  .b-amber{background:rgba(224,144,15,.16);color:#9a6410}
+  .b-red{background:rgba(224,71,90,.14);color:#c4384a}
+  .b-grey{background:rgba(122,134,156,.16);color:#55627a}
+  .b-blue{background:rgba(63,111,224,.14);color:#2f5fd0}
+  /* ===== polish & icons ===== */
+  body{background:radial-gradient(1100px 520px at 100% -8%,#e9f0fc,var(--bg) 60%)}
+  .card{box-shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.04)}
+  .kpi{box-shadow:0 1px 2px rgba(16,24,40,.05);transition:transform .15s ease,box-shadow .15s ease}
+  .kpi:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(31,42,61,.10)}
+  .nav button{transition:background .12s,color .12s}
+  .nav button .ic{display:inline-flex;align-items:center;justify-content:center;width:20px}
+  .nav button .ic svg{width:18px;height:18px}
+  .top{box-shadow:0 1px 0 rgba(16,24,40,.05)}
+  tr.rowc{transition:background .12s}
+  .btn{transition:filter .12s,transform .08s;box-shadow:0 2px 10px rgba(63,111,224,.28)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{box-shadow:none}
+  .card h3{display:flex;align-items:center;gap:9px}
+  .card h3::before{content:"";width:4px;height:14px;border-radius:3px;background:linear-gradient(180deg,var(--brand),var(--brand2));flex:none}
+  .kicon{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:10px;background:#f1f4fb;display:flex;align-items:center;justify-content:center}
+  .kicon svg{width:18px;height:18px}
+  .kpi .lab,.kpi .val{padding-right:44px}
+  .logo .mark{box-shadow:0 5px 14px rgba(63,111,224,.35)}
+  .filepill,.dev,.phase{box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .drop{transition:.15s}
+  .h3ic svg{width:15px;height:15px;color:var(--brand)}
+  .classopt{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:.12s;background:var(--panel)}
+  .classopt:hover{border-color:var(--brand);background:#f6f9ff}
+  .classopt.sel{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand);background:#f2f6ff}
+  .classopt .cn{width:230px;font-size:13px;font-weight:600}
+  .classopt .radio{width:18px;height:18px;border-radius:50%;border:2px solid #c3cde0;flex:none;display:flex;align-items:center;justify-content:center}
+  .classopt.sel .radio{border-color:var(--brand)}
+  .classopt .radio span{width:9px;height:9px;border-radius:50%;background:var(--brand)}
+  .classopt .confbar{flex:1}
+  .classopt .cp{width:44px;text-align:right;font-size:12px;font-weight:700;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><div class="mark">CT</div><div><b>CitiusTech</b><span>SDLC Governance Tool</span></div></div>
+    <nav class="nav" id="nav">
+      <div class="navlbl">Intake</div>
+      <button data-view="intake" class="active"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 9 12 4 17 9"/><line x1="12" y1="4" x2="12" y2="16"/></svg></span> SOW Intake & Classify</button>
+      <div class="navlbl">Govern</div>
+      <button data-view="dashboard"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span> Dashboard</button>
+      <button data-view="project"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><polyline points="3 6 4 7 6 5"/><polyline points="3 12 4 13 6 11"/><polyline points="3 18 4 19 6 17"/></svg></span> Project Tracker</button>
+      <button data-view="deviations"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> Deviation Alerts</button>
+    </nav>
+    <div class="foot">CitiusTech · Healthcare IT<br>Research preview · v1.0 · Illustrative data</div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <div><h1 id="pgTitle">SOW Intake & Classification</h1><div class="sub" id="pgSub">Upload a SOW — AI extracts, classifies, and generates the governance framework</div></div>
+      <div class="who"><div class="av">S</div><div>Sneha · SQA Lead</div></div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<script>
+/* ---------------- DOMAIN SDLC MODELS ---------------- */
+const MODELS = {
+  data_mod:{name:"Data Modernization",icon:"🗄️",blurb:"Legacy data estate to modern lakehouse / warehouse",phases:[
+    {n:"Discovery & Assessment",entry:["SOW signed & scope baselined","Source access & SMEs available"],exit:["Assessment signed off","Business case approved"],act:["Source system inventory","Data profiling","Lineage & volume mapping"],art:["Current-State Assessment","Data Inventory & Lineage","Modernization Business Case"]},
+    {n:"Target Architecture & Design",entry:["Assessment complete","Landing zone provisioned"],exit:["Architecture approved by review board","Migration strategy baselined"],act:["Target data model","Platform selection","Governance & security design"],art:["Target Data Architecture","Data Governance Plan","Migration Strategy Doc"]},
+    {n:"Migration & Pipeline Build",entry:["Architecture approved","Dev environments ready"],exit:["Pipelines built & unit-tested","Code merged with reviews"],act:["ETL/ELT pipeline dev","Schema conversion","Incremental load setup"],art:["ETL/ELT Design Spec","Pipeline Code Repo","Unit Test Results"]},
+    {n:"Data Quality & Validation",entry:["Pipelines deployed to test","Reconciliation dataset ready"],exit:["100% reconciliation parity signed off","DQ rules active"],act:["Reconciliation testing","DQ rule execution","Row/column parity checks"],art:["Data Reconciliation Report","DQ Rule Catalog","Validation Sign-off"]},
+    {n:"Cutover & Go-Live",entry:["Validation sign-off obtained","Rollback plan approved"],exit:["Cutover executed","Business acceptance of go-live"],act:["Dry-run rehearsal","Cutover execution","Rollback readiness"],art:["Cutover Runbook","Go-Live Checklist","Rollback Plan"]},
+    {n:"Optimization & Handover",entry:["Go-live stable","Hypercare started"],exit:["Performance baseline met","Handover signed off"],act:["Performance tuning","Cost optimization","Ops handover"],art:["Performance Baseline","Run-Book / SOP","Handover Sign-off"]}
+  ]},
+  cloud_mod:{name:"Cloud Modernization",icon:"☁️",blurb:"Migrate / refactor workloads to cloud",phases:[
+    {n:"Assessment & Portfolio Analysis",entry:["Engagement kickoff","App portfolio inventory available"],exit:["6R dispositions agreed","Business case approved"],act:["App discovery","6R disposition","TCO / business case"],art:["Cloud Readiness Assessment","6R Disposition Matrix","Migration Business Case"]},
+    {n:"Landing Zone & Design",entry:["Assessment complete","Cloud accounts provisioned"],exit:["Landing zone live","Well-Architected review passed"],act:["Landing zone build","Network & IAM design","Well-Architected review"],art:["Landing Zone Design","Security Baseline","Well-Architected Review"]},
+    {n:"Migration & Refactor",entry:["Landing zone ready","Migration waves planned"],exit:["Workloads migrated to non-prod","IaC in source control"],act:["Re-host / re-platform","Refactor services","IaC provisioning"],art:["Migration Design Spec","IaC Templates","Build Test Results"]},
+    {n:"Testing & Validation",entry:["Migrated workloads available"],exit:["Functional/perf/security tests passed","No open criticals"],act:["Functional testing","Performance / DR testing","Security scan"],art:["Test Strategy & Cases","Performance Test Report","Security Scan Report"]},
+    {n:"Cutover & Go-Live",entry:["Testing sign-off","Rollback plan approved"],exit:["Traffic switched to cloud","Hypercare active"],act:["Cutover rehearsal","DNS / traffic switch","Hypercare setup"],art:["Cutover Runbook","Go-Live Approval","Rollback Plan"]},
+    {n:"Optimization & FinOps",entry:["Go-live stable"],exit:["Cost baseline met","Operational handover complete"],act:["Right-sizing","Cost governance","Observability tuning"],art:["FinOps Baseline","Optimization Report","Operational Handover"]}
+  ]},
+  aiml:{name:"AI / ML",icon:"🤖",blurb:"Model development & MLOps lifecycle",phases:[
+    {n:"Problem Framing & Data Discovery",entry:["Use-case funded","Data sources identified"],exit:["KPIs agreed","Feasibility confirmed"],act:["Use-case definition","Success metrics","Data availability review"],art:["Problem Statement & KPIs","Data Discovery Report","Feasibility Assessment"]},
+    {n:"Data Prep & Feature Engineering",entry:["Data access granted"],exit:["Feature set validated","Bias / data card completed"],act:["Data cleaning","Feature engineering","Train/test split"],art:["Data Prep Notebook","Feature Store Spec","Data Card / Bias Check"]},
+    {n:"Model Development & Training",entry:["Prepared features available"],exit:["Model meets baseline metric","Experiments logged"],act:["Baseline modeling","Hyper-parameter tuning","Experiment tracking"],art:["Experiment Log","Model Training Code","Model Card v1"]},
+    {n:"Evaluation & Validation",entry:["Candidate model trained"],exit:["Eval & Responsible-AI checks passed","Business validation signed off"],act:["Offline eval","Fairness & robustness tests","Business validation"],art:["Evaluation Report","Responsible-AI Assessment","Validation Sign-off"]},
+    {n:"Deployment (MLOps)",entry:["Model validated & approved"],exit:["Model served in prod","Rollback / shadow verified"],act:["Model packaging","CI/CD pipeline","Serving infra"],art:["Deployment Design","MLOps Pipeline","Rollback / Shadow Plan"]},
+    {n:"Monitoring & Governance",entry:["Model in production"],exit:["Monitoring active","Governance record complete"],act:["Drift monitoring","Performance tracking","Governance review"],art:["Monitoring Dashboard","Drift/Retrain Policy","Model Governance Record"]}
+  ]},
+  appdev:{name:"Application Development",icon:"🧩",blurb:"Custom application build lifecycle",phases:[
+    {n:"Requirements",entry:["Project charter approved","Stakeholders identified"],exit:["Requirements baselined & signed off","Traceability established"],act:["Requirement elicitation","BRD / user stories","Acceptance criteria"],art:["BRD / SRS","User Story Backlog","Traceability Matrix"]},
+    {n:"Design",entry:["Requirements approved"],exit:["Architecture & design approved","NFRs defined"],act:["Solution architecture","API & data design","UX design"],art:["Architecture Design Doc","API / Interface Spec","UX Wireframes"]},
+    {n:"Development",entry:["Design approved","Environments ready"],exit:["Features built","Code reviewed & unit-tested"],act:["Feature build","Code reviews","Unit testing"],art:["Source Code Repo","Code Review Records","Unit Test Results"]},
+    {n:"Testing",entry:["Build deployed to test"],exit:["SIT/UAT passed","Defects within threshold"],act:["SIT / UAT","Regression testing","Defect triage"],art:["Test Plan & Cases","Defect Log","UAT Sign-off"]},
+    {n:"Deployment",entry:["UAT sign-off","Release approved"],exit:["Deployed to prod","Prod verification passed"],act:["Release packaging","Deployment automation","Prod verification"],art:["Release Notes","Deployment Runbook","Go-Live Approval"]},
+    {n:"Maintenance",entry:["Go-live complete"],exit:["Support model active","Post-impl review done"],act:["Incident support","Enhancements","Monitoring"],art:["Support SOP","Monitoring Setup","Post-Impl Review"]}
+  ]},
+  platform_build:{name:"Platform Build",icon:"🏗️",blurb:"Reusable platform / foundation engineering",phases:[
+    {n:"Vision & Capability Definition",entry:["Platform funding secured","Capability map drafted"],exit:["Platform vision approved","Capability backlog signed off"],act:["Capability mapping","Target-state definition","Stakeholder alignment"],art:["Platform Vision Doc","Capability Backlog","Success Metrics"]},
+    {n:"Reference Architecture & Standards",entry:["Vision approved"],exit:["Reference architecture ratified","Engineering standards published"],act:["Reference architecture","Tech standards","Security patterns"],art:["Reference Architecture","Engineering Standards","Security Blueprint"]},
+    {n:"Foundation & Core Services Build",entry:["Architecture ratified","Environments provisioned"],exit:["Core services in non-prod","Automated tests passing"],act:["Core services dev","CI/CD & IaC","Shared libraries"],art:["Core Services Repo","CI/CD Pipeline","IaC Templates"]},
+    {n:"Integration & Hardening",entry:["Core services available"],exit:["Integration verified","Security & NFR hardening complete"],act:["Integration","Security hardening","Perf/scale testing"],art:["Integration Test Report","Security Hardening Report","NFR Test Results"]},
+    {n:"Onboarding & Release",entry:["Platform hardened"],exit:["First consumer onboarded","Platform GA released"],act:["Consumer onboarding","Documentation","GA release"],art:["Onboarding Guide","Release Notes","GA Approval"]},
+    {n:"Operate & Evolve",entry:["GA released"],exit:["SLOs met","Roadmap & ops model established"],act:["SLO monitoring","Backlog grooming","Operations"],art:["SLO Dashboard","Ops Runbook","Evolution Roadmap"]}
+  ]},
+  product_eng:{name:"Product Engineering",icon:"🚀",blurb:"Product build with continuous discovery & delivery",phases:[
+    {n:"Product Discovery",entry:["Product charter & funding approved"],exit:["Problem validated","MVP scope prioritized"],act:["User research","Opportunity assessment","MVP definition"],art:["Product Requirements Doc","MVP Scope","User Research Findings"]},
+    {n:"Experience & Solution Design",entry:["MVP scope approved"],exit:["Design system approved","Architecture approved"],act:["UX design","Architecture","API design"],art:["Design System / Prototypes","Solution Architecture","API Spec"]},
+    {n:"MVP Build",entry:["Designs approved","Backlog ready"],exit:["MVP feature-complete","Tests passing"],act:["Feature dev","Code review","Test automation"],art:["Product Codebase","Automated Test Suite","Sprint Demo Records"]},
+    {n:"Quality & Beta",entry:["MVP feature-complete"],exit:["Beta acceptance","Defect thresholds met"],act:["SIT","Beta program","Telemetry"],art:["Test Report","Beta Feedback Log","Release Readiness"]},
+    {n:"Launch",entry:["Beta accepted"],exit:["Production launch","Go-to-market ready"],act:["Prod deploy","GTM enablement","Launch"],art:["Launch Runbook","GTM Kit","Go-Live Approval"]},
+    {n:"Growth & Iteration",entry:["Product launched"],exit:["PM metrics tracked","Iteration cadence established"],act:["Analytics","A/B testing","Roadmap iteration"],art:["Product Analytics Dashboard","Experiment Log","Roadmap"]}
+  ]}
+};
+
+/* ---------------- PHASE RISKS & BEST PRACTICES (merged into MODELS by phase order) ---------------- */
+const RBP={
+  data_mod:[
+    [["Incomplete source discovery leaves hidden data dependencies","Underestimated data volumes / quality skew the plan"],["Profile 100% of in-scope sources before estimating","Baseline data quality early to size remediation"]],
+    [["Over-engineered target inflates cost & timeline","Governance & security designed too late"],["Right-size medallion layers to real workloads","Embed catalog, lineage & access model in the design"]],
+    [["Schema-conversion complexity causes slippage","Untested incremental loads create data gaps"],["Migrate in waves using reusable pipeline templates","Automate unit tests per pipeline in CI"]],
+    [["Reconciliation gaps surface after cutover","DQ rules incomplete for critical entities"],["Enforce 100% row/column parity before the gate","Catalogue DQ rules and automate execution"]],
+    [["Cutover overruns the business window","No tested rollback path"],["Rehearse cutover with a timed dry-run","Keep a validated rollback ready at all times"]],
+    [["Run-cost drifts without FinOps discipline","Ops team under-enabled at handover"],["Set a performance & cost baseline with alerts","Complete SOP-based handover with shadowing"]]
+  ],
+  cloud_mod:[
+    [["Wrong 6R disposition inflates cost & effort","Business case built on weak TCO data"],["Validate dispositions with application owners","Base TCO on measured current-state usage"]],
+    [["Weak IAM / network baseline creates security gaps","Skipping Well-Architected review stores up rework"],["Adopt a policy-driven landing zone","Complete Well-Architected review before build"]],
+    [["Manual provisioning causes environment drift","Refactor scope creep delays waves"],["Provision everything via IaC in source control","Lock refactor scope per wave"]],
+    [["Security scan skipped under schedule pressure","Perf tested on non-representative sizing"],["Gate go-live on a clean security scan","Load-test on prod-like environments"]],
+    [["Traffic switch without a tested rollback","Hypercare under-staffed"],["Use a staged traffic switch with rollback","Staff hypercare with clear escalation"]],
+    [["Idle / over-provisioned resources inflate spend","No ownership for cost governance"],["Right-size and enforce tagging & budgets","Assign FinOps ownership post go-live"]]
+  ],
+  aiml:[
+    [["Vague success metrics prevent validation","Data not available or representative"],["Agree measurable KPIs up front","Confirm data access & representativeness early"]],
+    [["Data leakage inflates offline performance","Bias in features goes unchecked"],["Enforce strict train/test isolation","Produce a data card & bias check"]],
+    [["Experiments are not reproducible","Overfitting to offline data"],["Track every experiment, seed & dataset","Validate against a held-out set"]],
+    [["Fairness / robustness gaps reach production","Business acceptance skipped"],["Run Responsible-AI checks as a gate","Obtain explicit business validation"]],
+    [["No rollback path for a bad model","Serving infra can't meet latency / scale"],["Use shadow / canary with rollback","Load-test serving before release"]],
+    [["Silent model drift degrades outcomes","No governance or audit trail"],["Monitor drift with retrain triggers","Maintain a model governance record"]]
+  ],
+  appdev:[
+    [["Ambiguous requirements cause rework","Missing traceability to tests"],["Define testable acceptance criteria","Maintain a requirements traceability matrix"]],
+    [["NFRs (performance / security) ignored","Design not aligned to architecture standards"],["Capture NFRs explicitly in the design","Review design with the architecture board"]],
+    [["Low code quality without reviews","Weak unit-test coverage"],["Enforce PR-gated peer reviews","Set a unit-test coverage threshold in CI"]],
+    [["Defects leak to production","UAT rushed or skipped"],["Run a risk-based regression suite","Require formal UAT sign-off before release"]],
+    [["Manual deploys are error-prone","No production verification step"],["Automate deployment via pipeline","Run post-deploy smoke / verification"]],
+    [["No clear support / SLA model","Recurring incidents not addressed"],["Establish a support SOP & SLAs","Do post-implementation review & RCA"]]
+  ],
+  platform_build:[
+    [["Platform built without clear consumer demand","Vague success metrics"],["Anchor scope to real consumer needs","Define adoption & success metrics"]],
+    [["Standards not adopted by teams","Architecture drifts without governance"],["Ratify standards via the architecture board","Publish golden paths & templates"]],
+    [["Manual setup causes environment drift","Tech debt baked into core services"],["IaC-first — everything reproducible","Automated tests on all core services"]],
+    [["Security / NFR gaps found late","Integration issues across services"],["Security-harden and load-test early","Contract-test all integrations"]],
+    [["Poor docs slow adoption","GA without support readiness"],["Provide onboarding guides & samples","Confirm the support model before GA"]],
+    [["SLOs breached without monitoring","Roadmap stalls, platform stagnates"],["Track SLOs with alerting","Maintain a funded evolution roadmap"]]
+  ],
+  product_eng:[
+    [["Building an unvalidated problem","Scope too large for an MVP"],["Validate the problem with users","Ruthlessly prioritize MVP scope"]],
+    [["Design debt from skipping a system","Architecture not scalable for growth"],["Establish a reusable design system","Design for expected scale"]],
+    [["Feature creep delays the MVP","Low test automation"],["Timebox strictly to MVP scope","Automate tests to a coverage target"]],
+    [["Beta feedback not actioned","Releasing above the defect threshold"],["Close the beta feedback loop","Gate release on defect thresholds"]],
+    [["Go-to-market not ready at launch","No rollback for launch issues"],["Align GTM & support with launch","Prepare a launch rollback plan"]],
+    [["Flying blind without analytics","No experimentation cadence"],["Instrument product analytics","Run a disciplined A/B cadence"]]
+  ]
+};
+Object.entries(RBP).forEach(([k,arr])=>arr.forEach((pair,i)=>{MODELS[k].phases[i].risks=pair[0];MODELS[k].phases[i].bp=pair[1];}));
+
+/* ---------------- SAMPLE PROJECTS ---------------- */
+const PROJECTS = [
+  {id:"P-2041",name:"Meridian Clinical Data Lakehouse",client:"Evergreen Health System",model:"data_mod",lead:"A. Kapoor",curPhase:3,statuses:[["delivered","delivered","delivered"],["delivered","delivered","delivered"],["delivered","delayed","delivered"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"]]},
+  {id:"P-2078",name:"Atlas EHR Cloud Migration",client:"Cascade Health Plan",model:"cloud_mod",lead:"R. Menon",curPhase:4,statuses:[["delivered","delivered","delivered"],["delivered","delivered","delayed"],["delivered","delivered","delivered"],["delivered","ontrack","deviation"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"]]},
+  {id:"P-2103",name:"Readmission Risk Predictor",client:"Summit Physicians Group",model:"aiml",lead:"L. Fernandes",curPhase:3,statuses:[["delivered","delivered","delivered"],["delivered","delivered","deviation"],["delivered","delivered","ontrack"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"]]},
+  {id:"P-2115",name:"Orion Patient Access Portal",client:"Harbor Care Network",model:"appdev",lead:"M. Iqbal",curPhase:4,statuses:[["delivered","delivered","delivered"],["delivered","delivered","delivered"],["delivered","delivered","delivered"],["delivered","delayed","ontrack"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"]]},
+  {id:"P-2129",name:"Nimbus Claims Platform Refactor",client:"BlueRiver Health Plan",model:"cloud_mod",lead:"S. Rao",curPhase:2,statuses:[["delivered","delivered","delivered"],["delivered","ontrack","deviation"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"]]},
+  {id:"P-2140",name:"Population Health Data Platform",client:"Quanta Health",model:"data_mod",lead:"D. Sharma",curPhase:5,statuses:[["delivered","delivered","delivered"],["delivered","delivered","delivered"],["delivered","delivered","delivered"],["delivered","delivered","delivered"],["delivered","delayed","ontrack"],["ontrack","ontrack","ontrack"]]},
+  {id:"P-2156",name:"FHIR Interoperability Platform",client:"Forge Health Network",model:"platform_build",lead:"P. Nair",curPhase:3,statuses:[["delivered","delivered","delivered"],["delivered","delivered","delivered"],["delivered","ontrack","deviation"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"]]},
+  {id:"P-2162",name:"Virtual Care Product",client:"Sterling Telehealth",model:"product_eng",lead:"T. Ahmed",curPhase:3,statuses:[["delivered","delivered","delivered"],["delivered","delayed","delivered"],["delivered","ontrack","deviation"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"],["ontrack","ontrack","ontrack"]]}
+];
+
+/* ---------------- DEVIATION DETAIL OVERRIDES (cause / rec / seed remarks) ---------------- */
+const DEV_OVERRIDES = {
+  "P-2041||Pipeline Code Repo":{detected:"Jul 8",slip:6,cause:"Schema conversion complexity underestimated for 3 legacy sources.",rec:"Re-baseline downstream dates and add a schema-conversion buffer to the migration estimate template.",remarks:"6-day slip logged; downstream phase dates re-baselined with client PM."},
+  "P-2078||Security Scan Report":{detected:"Jul 10",cause:"Security scan tooling access delayed by cloud IAM provisioning.",rec:"Expedite scan; do not approve the Go-Live gate without a clean security scan. Add IAM provisioning to the landing-zone checklist.",remarks:"Awaiting IAM role approval from client cloud team; scan scheduled Jul 15."},
+  "P-2078||Performance Test Report":{detected:"Jul 9",cause:"Perf test environment sizing still being finalized.",rec:"Finalize perf environment and complete load test before cutover gate.",remarks:"Draft results captured; final run pending prod-like sizing."},
+  "P-2078||Security Baseline":{detected:"Jul 5",slip:3,cause:"Minor delay in policy approval.",rec:"Ensure baseline is referenced in the test strategy; monitor.",remarks:"Delivered 3 days late; no downstream impact."},
+  "P-2103||Data Card / Bias Check":{detected:"Jul 12",cause:"Responsible-AI checklist not embedded into the team's definition-of-done.",rec:"Block model promotion to the Evaluation gate. Attach the Responsible-AI checklist to sprint DoD per AI governance standard.",remarks:""},
+  "P-2103||Model Card v1":{detected:"Jul 12",cause:"Model card drafting deferred pending final metric selection.",rec:"Complete model card before evaluation gate.",remarks:"In draft; awaiting final metric sign-off from data science lead."},
+  "P-2129||Well-Architected Review":{detected:"Jul 13",cause:"Team advanced to build phase to meet a client demo date before design-gate closure.",rec:"Halt refactor work; complete the Well-Architected review and security baseline. Enforce design phase-gate approval before build.",remarks:""},
+  "P-2129||Security Baseline":{detected:"Jul 13",cause:"Security patterns still under review with client security team.",rec:"Finalize baseline before migration build proceeds.",remarks:"Draft shared with client security; review Jul 15."},
+  "P-2156||IaC Templates":{detected:"Jul 9",cause:"Team prioritized feature velocity over automation groundwork.",rec:"Mandate IaC-first provisioning; backfill templates before the Integration & Hardening gate.",remarks:""},
+  "P-2156||CI/CD Pipeline":{detected:"Jul 9",cause:"Pipeline stages partially configured.",rec:"Complete pipeline and enforce gated builds before phase exit.",remarks:"Build stage done; release stage in progress."},
+  "P-2162||Sprint Demo Records":{detected:"Jul 8",cause:"Demos held but not recorded or logged.",rec:"Capture demo records each sprint; enforce in definition-of-done.",remarks:""},
+  "P-2162||Solution Architecture":{detected:"Jul 6",slip:4,cause:"Architecture finalized after design phase exit.",rec:"Baseline architecture; capture change rationale.",remarks:"Delivered 4 days late; approved by architecture board."},
+  "P-2162||Automated Test Suite":{detected:"Jul 8",cause:"Test automation deprioritized during feature crunch.",rec:"Enforce coverage threshold in CI before declaring MVP feature-complete.",remarks:"Coverage at 48%; target 80% before MVP exit."}
+};
+const GENERIC_CAUSE={deviation:"Deliverable deviates from the mandatory phase requirement or is not conforming to the governance model.",delayed:"Deliverable is behind its planned phase-exit date."};
+const GENERIC_REC={deviation:"Block the phase-exit gate until the deliverable conforms to requirements and is reviewed.",delayed:"Re-baseline downstream dates and record the delay root cause."};
+
+/* ---------------- INIT REMARKS ---------------- */
+PROJECTS.forEach(p=>{p.remarks=p.statuses.map(row=>row.map(()=> ""));});
+Object.entries(DEV_OVERRIDES).forEach(([key,ov])=>{
+  if(!ov.remarks)return;const [pid,art]=key.split("||");const p=PROJECTS.find(x=>x.id===pid);if(!p)return;
+  MODELS[p.model].phases.forEach((ph,i)=>{const j=ph.art.indexOf(art);if(j>=0)p.remarks[i][j]=ov.remarks;});
+});
+
+/* ---------------- MARKET (CitiusTech business units) ---------------- */
+const MARKETS=["HHP","HMT","HLS","HPR","CT Solutions"];
+const MARKET={"P-2041":"HHP","P-2078":"HPR","P-2103":"HHP","P-2115":"HHP","P-2129":"HPR","P-2140":"HLS","P-2156":"HMT","P-2162":"CT Solutions"};
+PROJECTS.forEach(p=>p.market=MARKET[p.id]||"CT Solutions");
+
+/* ---------------- SCHEDULE & EFFORT BASELINES (from Project Plan + Estimation) ---------------- */
+const TODAY=new Date(2026,6,14);            // 14 Jul 2026 = "now"
+const DAYMS=86400000;
+const EFFORT_W=[0.096,0.128,0.436,0.160,0.096,0.084];   // planned-effort weight per phase
+const PROJ_META={"P-2041":{pd:1880,ef:1.08},"P-2078":{pd:1450,ef:1.03},"P-2103":{pd:620,ef:1.15},"P-2115":{pd:980,ef:0.98},"P-2129":{pd:1600,ef:1.10},"P-2140":{pd:1720,ef:1.05},"P-2156":{pd:1350,ef:1.12},"P-2162":{pd:760,ef:1.06}};
+function addDays(d,n){return new Date(d.getTime()+n*DAYMS);}
+function addBiz(d,n){let cur=new Date(d),a=0,st=n>=0?1:-1;n=Math.abs(n);while(a<n){cur=addDays(cur,st);const w=cur.getDay();if(w!==0&&w!==6)a++;}return cur;}
+function bizBetween(a,b){let st=b>=a?1:-1,s=st>0?a:b,e=st>0?b:a,c=0,cur=new Date(s);while(cur<e){cur=addDays(cur,1);const w=cur.getDay();if(w!==0&&w!==6)c++;}return c;}
+function fmtD(d){return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});}
+function phaseEnd(p,i){return addDays(TODAY,(i-(p.curPhase-1))*28+14);}   // planned phase-exit date
+function plannedPD(p,i){return Math.round((PROJ_META[p.id]?PROJ_META[p.id].pd:1000)*EFFORT_W[i]);}
+function actualPD(p,i){const ef=PROJ_META[p.id]?PROJ_META[p.id].ef:1.05;const st=p.statuses[i];const del=st.filter(s=>s==="delivered").length/st.length;
+  if(i<p.curPhase-1)return Math.round(plannedPD(p,i)*ef);
+  if(i===p.curPhase-1)return Math.round(plannedPD(p,i)*ef*Math.max(del,0.4));
+  return null;}
+function effortVar(p,i){if(i>=p.curPhase-1)return null;const pl=plannedPD(p,i);return Math.round((actualPD(p,i)-pl)/pl*100);}
+function delivDate(p,i,j){
+  const anchor=addDays(TODAY,(i-(p.curPhase-1))*28);   // this phase sits ~around now
+  const s=p.statuses[i][j];
+  const ov=DEV_OVERRIDES[p.id+"||"+MODELS[p.model].phases[i].art[j]]||{};
+  if(s==="delivered"){const planned=addDays(anchor,-2);return {planned,actual:planned,slip:0,overdue:0,state:s};}
+  if(s==="delayed"){const planned=addDays(anchor,-5);const slip=ov.slip||5;return {planned,actual:addBiz(planned,slip),slip,overdue:0,state:s};}
+  if(s==="deviation"){const planned=addDays(anchor,-4);const overdue=planned<TODAY?bizBetween(planned,TODAY):0;return {planned,actual:null,slip:overdue,overdue,state:s};}
+  const planned=addDays(anchor,8);const overdue=planned<TODAY?bizBetween(planned,TODAY):0;   // on track — due soon
+  return {planned,actual:null,slip:overdue,overdue,state:s};
+}
+function maxSlip(p){let m=0;MODELS[p.model].phases.forEach((ph,i)=>{if(i>p.curPhase-1)return;ph.art.forEach((a,j)=>{const d=delivDate(p,i,j);if(d.slip>m)m=d.slip;});});return m;}
+function projEffort(p){let pl=0,ac=0;MODELS[p.model].phases.forEach((ph,i)=>{if(i<p.curPhase-1){pl+=plannedPD(p,i);ac+=actualPD(p,i);}});return {pl,ac,varPct:pl?Math.round((ac-pl)/pl*100):0};}
+
+/* ---------------- SIMULATED SOW EXTRACTION ---------------- */
+const SOW_FILE="Sample-SOW-Data-Modernization";
+const BASELINES={"Baseline Schedule":"6 phases · 03 Aug 2026 → 08 Feb 2027 · phase-gate dates captured (from Project Plan)","Baseline Effort":"1,880 person-days across 6 phases · milestone-linked cost (from Estimation Workbook)"};
+const EXTRACTION={"Project Name":"Meridian Clinical Data Lakehouse Modernization","Client":"Evergreen Health System (Integrated Delivery Network)","Scope":"Modernize legacy Oracle/SQL Server clinical data warehouse + HL7 v2 feeds into an Azure Databricks lakehouse with a FHIR R4-aligned model; consolidate Epic EHR (Clarity/Caboodle), claims, lab and ADT data; re-engineer 175 pipelines; enable population health, HEDIS & CMS reporting.","Technology Stack":"Azure Databricks, Delta Lake, ADLS Gen2, Azure Data Factory, Event Hubs, Azure Health Data Services (FHIR), Unity Catalog, Purview, Power BI; HL7 v2 & FHIR R4","Delivery Model":"Hybrid Agile (offshore-led) · 2-week sprints · stage-gated governance (with PHI/security gate)","Timeline":"28 weeks · 03 Aug 2026 → 08 Feb 2027 (go-live)","Dependencies":"Azure landing zone & ExpressRoute, executed BAA, Epic/claims/lab SMEs, de-identified PHI in non-prod, HITRUST control mapping, business sign-off within 5 days","Success Criteria":"100% clinical-field reconciliation parity · HIPAA/HITRUST controls enforced · PHI de-identification validated · CMS/HEDIS reports repointed · ≥30% cost reduction · zero Sev-1 at hypercare exit"};
+const SIGNALS=["healthcare lakehouse","Epic / EHR data","HL7 & FHIR R4","clinical data warehouse","HIPAA / HITRUST","population health & HEDIS"];
+const CLASSIFICATION=[["data_mod",96],["cloud_mod",38],["platform_build",14],["aiml",6],["appdev",4],["product_eng",2]];
+
+/* ---------------- HELPERS ---------------- */
+const $=s=>document.querySelector(s);
+const SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+const ICON={
+  folder:SVG+'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  shield:SVG+'<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  alert:SVG+'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  trend:SVG+'<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>',
+  layers:SVG+'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+  flag:SVG+'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V4s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+  clock:SVG+'<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>'
+};
+const statusMeta={delivered:{label:"Delivered",badge:"b-green",dot:"var(--green)"},ontrack:{label:"On Track",badge:"b-blue",dot:"var(--brand)"},delayed:{label:"Delayed",badge:"b-amber",dot:"var(--amber)"},deviation:{label:"Deviation",badge:"b-red",dot:"var(--red)"}};
+const STATUS_ORDER=["delivered","delayed","deviation","ontrack"];
+const riskMeta={high:{l:"High",b:"b-red"},med:{l:"Medium",b:"b-amber"},low:{l:"Low",b:"b-blue"}};
+const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+
+function detectDeviations(p){
+  const m=MODELS[p.model];const out=[];
+  m.phases.forEach((ph,i)=>{if(i>p.curPhase-1)return;ph.art.forEach((a,j)=>{
+    const s=p.statuses[i][j];if(s==="delivered"||s==="ontrack")return;
+    const risk=s==="deviation"?"high":"med";
+    const type=s==="deviation"?"Process / Deliverable Deviation":"Delayed Deliverable";
+    const ov=DEV_OVERRIDES[p.id+"||"+a]||{};const dd=delivDate(p,i,j);
+    out.push({pid:p.id,phase:ph.n,phaseIdx:i,artifact:a,jdx:j,status:s,risk,type,slip:dd.slip,planned:dd.planned,actual:dd.actual,overdue:dd.overdue||0,remarks:(p.remarks[i][j]||"").trim(),cause:ov.cause||GENERIC_CAUSE[s],rec:ov.rec||GENERIC_REC[s],detected:ov.detected||"Jul 14"});
+  });});
+  return out;
+}
+function allDeviations(){return PROJECTS.flatMap(detectDeviations);}
+function dueList(p){const out=[];MODELS[p.model].phases.forEach((ph,i)=>{if(i<=p.curPhase-1)ph.art.forEach((a,j)=>out.push(p.statuses[i][j]));});return out;}
+function complianceStatus(p){
+  const due=dueList(p);const pct=due.length?Math.round(due.filter(s=>s==="delivered").length/due.length*100):100;
+  const devs=detectDeviations(p);const needRemarks=devs.filter(d=>!d.remarks).length;
+  return {pct,needRemarks,confirmed:needRemarks===0,devCount:devs.length};
+}
+function progressPct(p){return Math.round(p.curPhase/6*100);}
+function rbpHtml(ph){return `<div class="crit"><div class="cbox" style="border-color:#ecd9a8"><div class="lb" style="color:#9a6410">⚠ Phase risks</div>${(ph.risks||[]).map(r=>`<div class="li">• ${r}</div>`).join("")}</div><div class="cbox" style="border-color:#bfe3cd"><div class="lb" style="color:#17864a">★ Best practices</div>${(ph.bp||[]).map(b=>`<div class="li">• ${b}</div>`).join("")}</div></div>`;}
+
+/* ---------------- STATE ---------------- */
+let current="intake",selectedProject=null,devFilter="all",intakeStage=0,chosenModel=null,marketFilter="all";
+let openState={pid:null,set:new Set()};
+function render(){
+  const titles={intake:["SOW Intake & Classification","Upload a SOW — AI extracts, classifies, and generates the governance framework"],dashboard:["Governance Dashboard","Portfolio compliance across all active delivery engagements"],project:["Project Tracker","Update deliverables, record deviation remarks, and derive compliance live"],deviations:["Deviation Alerts","Detected live from deliverable tracking — with schedule slip, risk, remarks & recommended actions"]};
+  $("#pgTitle").textContent=titles[current][0];$("#pgSub").textContent=titles[current][1];
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===current));
+  $("#content").innerHTML={intake:viewIntake,dashboard:viewDashboard,project:viewProject,deviations:viewDeviations}[current]();
+  attach();
+}
+
+/* ---- INTAKE ---- */
+function viewIntake(){
+  const step=(i,lbl)=>`<div class="step ${intakeStage>i?'done':intakeStage===i?'on':''}"><span class="sn">${intakeStage>i?'✓':i+1}</span>${lbl}</div>`;
+  const steps=`<div class="steps">${step(0,"Upload Artifacts")}${step(1,"AI Extraction")}${step(2,"Classification")}${step(3,"Governance Generated")}</div>`;
+  if(intakeStage===0)return steps+`<div class="card"><h3>Upload Project Artifacts</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div class="drop" id="drop"><div class="di">📄</div><b>SOW</b><div class="ds">Scope · tech · timeline · success criteria</div></div>
+      <div class="drop"><div class="di">🗓️</div><b>Project Plan</b><div class="ds">Phase-gate dates · milestones · dependencies</div></div>
+      <div class="drop"><div class="di">📊</div><b>Estimation</b><div class="ds">Baseline effort (PD) & cost by phase</div></div>
+    </div>
+    <div class="small muted" style="margin-top:12px">Demo files pre-loaded: <b>${SOW_FILE}.docx</b>, <b>Project-Plan.mpp</b>, <b>Estimation-Workbook.xlsx</b>. The AI extracts scope from the SOW and <b>baselines</b> (phase dates + effort) from the plan and estimation — enabling automatic slip and effort-variance detection.</div>
+    <div style="margin-top:14px"><button class="btn" id="doExtract">⚡ Ingest all & run AI extraction</button></div></div>`;
+  let ex=Object.entries(EXTRACTION).map(([k,v])=>`<div class="exrow"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  let baseRows=Object.entries(BASELINES).map(([k,v])=>`<div class="exrow"><div class="k" style="color:#2f5fd0">${k}</div><div class="v">${v}</div></div>`).join("");
+  let extractCard=`<div class="card"><h3>① Extracted Attributes & Baselines <span class="badge b-green" style="margin-left:8px">SOW · Plan · Estimation</span></h3>${ex}${baseRows}</div>`;
+  const pill=(icon,name,meta)=>`<div class="filepill"><div class="fi">${icon}</div><div><b>${name}</b><div class="small muted">${meta}</div></div><span class="badge b-green" style="margin-left:auto">Extracted</span></div>`;
+  if(intakeStage===1)return steps+`<div style="display:flex;flex-direction:column;gap:10px">${pill('📄',SOW_FILE+'.docx','Parsed · 9 sections · 8 attributes')}${pill('🗓️','Project-Plan.mpp','6 phases · 24 milestones · baseline gate dates')}${pill('📊','Estimation-Workbook.xlsx','1,880 PD baseline · 6 phases · 10 roles')}</div><div style="margin:16px 0">${extractCard}</div><div><button class="btn" id="doClassify">🧠 Classify project type →</button></div>`;
+  const top=CLASSIFICATION[0];
+  if(!chosenModel)chosenModel=top[0];
+  const JUSTIFY=`The SOW centres on migrating a legacy clinical data warehouse and HL7 feeds into a lakehouse — with ETL re-engineering, FHIR data modelling and reconciliation — which is the defining pattern of <b>Data Modernization</b>. <b>Cloud Modernization</b> scored lower (${CLASSIFICATION[1][1]}%) as there is no workload re-hosting / 6R disposition focus, and <b>Platform Build</b> lower (${CLASSIFICATION[2][1]}%) as no reusable-platform mandate was detected in scope.`;
+  let bars=CLASSIFICATION.map(([k,pc])=>{const isTop=k===top[0],isSel=k===chosenModel;return `<div class="classopt ${isSel?'sel':''}" data-m="${k}"><div class="radio">${isSel?'<span></span>':''}</div><div class="cn">${MODELS[k].icon} ${MODELS[k].name} ${isTop?'<span class="badge b-blue" style="margin-left:6px">★ Recommended</span>':''}</div><div class="confbar"><i style="width:${pc}%;background:${isTop?'linear-gradient(90deg,var(--brand),var(--brand2))':'#c3cde0'}"></i></div><div class="cp">${pc}%</div></div>`;}).join("");
+  let classCard=`<div class="card"><h3>② SDLC Recommendation</h3><div class="small muted" style="margin-bottom:12px">The engine scores the SOW against all delivery models and <b>recommends</b> a best-fit SDLC. Review the justification, then <b>confirm or override</b> the final selection before governance is generated.</div>${bars}<div style="margin-top:12px;padding:11px 13px;background:#eef3fc;border:1px solid #d5e0f5;border-radius:10px;font-size:12.5px;line-height:1.55;color:#33456b"><b style="color:var(--brand)">Why ${MODELS[top[0]].name} is recommended (${top[1]}% confidence):</b> ${JUSTIFY}</div><div style="margin-top:12px"><div class="small muted" style="margin-bottom:6px">Key signals detected in SOW text:</div>${SIGNALS.map(s=>`<span class="chip">"${s}"</span>`).join("")}</div></div>`;
+  if(intakeStage===2)return steps+`<div style="margin-bottom:16px">${extractCard}</div>${classCard}<div style="margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><button class="btn" id="doGovern">✓ Confirm SDLC & generate governance →</button><span class="small muted">Final selection: <b>${MODELS[chosenModel].icon} ${MODELS[chosenModel].name}</b>${chosenModel!==top[0]?' <span class="badge b-amber">overridden</span>':''}</span></div>`;
+  const m=MODELS[chosenModel];
+  let phases=m.phases.map((ph,i)=>`<div class="phase ${i===0?'open':''}"><div class="ph-head" data-ph="${i}"><div class="ph-num" style="background:#d7deea">${i+1}</div><div class="ph-title"><b>${ph.n}</b><div class="pm">${ph.art.length} mandatory deliverables · gate-controlled</div></div><span class="caret">▸</span></div><div class="ph-body"><div class="crit"><div class="cbox"><div class="lb">Entry criteria</div>${ph.entry.map(e=>`<div class="li">→ ${e}</div>`).join("")}</div><div class="cbox"><div class="lb">Exit criteria (gate)</div>${ph.exit.map(e=>`<div class="li">✓ ${e}</div>`).join("")}</div></div>${rbpHtml(ph)}<div class="small muted" style="margin:2px 0 6px">Key activities: ${ph.act.join(" · ")}</div>${ph.art.map(a=>`<div class="art"><span class="dot" style="background:var(--brand)"></span><div class="an">${a}<div class="sub">Mandatory deliverable</div></div><span class="badge b-grey">Tracked</span></div>`).join("")}</div></div>`).join("");
+  return steps+`<div class="banner">✓ <div>Governance framework auto-generated for <b>${m.icon} ${m.name}</b> — 6 phases, ${m.phases.reduce((s,p)=>s+p.art.length,0)} mandatory deliverables, entry/exit gates, activities, and deviation rules. Actuals will now be tracked against these.</div></div><div class="card"><h3>③ Generated Governance Framework — ${m.name}</h3>${phases}<div style="margin-top:16px;display:flex;gap:10px"><button class="btn" id="toTracker">Create tracked project & open tracker →</button><button class="btn ghost" id="resetIntake">↺ Start over</button></div></div>`;
+}
+
+/* ---- DASHBOARD ---- */
+function viewDashboard(){
+  const total=PROJECTS.length,devs=allDeviations(),allDev=devs.length,high=devs.filter(d=>d.risk==="high").length;
+  const needRemarks=devs.filter(d=>!d.remarks).length;
+  const avgComp=Math.round(PROJECTS.reduce((s,p)=>s+complianceStatus(p).pct,0)/total);
+  const atRisk=PROJECTS.filter(p=>complianceStatus(p).pct<70).length;
+  const kpi=(lab,val,tag,color,icon)=>`<div class="kpi"><div class="bar" style="background:${color}"></div>${icon?`<div class="kicon" style="color:${color}">${ICON[icon]}</div>`:''}<div class="lab">${lab}</div><div class="val">${val}</div><div class="tag">${tag}</div></div>`;
+  const shown=PROJECTS.filter(p=>marketFilter==="all"||p.market===marketFilter);
+  const mfilt=(k,l,n)=>`<div class="filt ${marketFilter===k?'on':''}" data-mk="${k}">${l} (${n})</div>`;
+  let rows=shown.map(p=>{const cs=complianceStatus(p),m=MODELS[p.model],ds=detectDeviations(p),h=ds.filter(x=>x.risk==="high").length;
+    const cb=cs.pct>=85?"b-green":cs.pct>=70?"b-amber":"b-red";
+    const compCell=`<span class="badge ${cb}">${cs.pct}%</span>${cs.confirmed?'':` <span class="badge b-amber" title="deviations need remarks">⚠ prov.</span>`}`;
+    const devB=h?`<span class="badge b-red">${h} high</span>`:ds.length?`<span class="badge b-amber">${ds.length} open</span>`:`<span class="badge b-green">clean</span>`;
+    return `<tr class="rowc" data-pid="${p.id}"><td><b>${p.name}</b><div class="small muted">${p.id} · ${p.client}</div></td><td><span class="badge b-blue">${p.market}</span></td><td><span class="badge b-grey">${m.icon} ${m.name}</span></td><td class="small">${m.phases[p.curPhase-1].n}<div class="prog" style="margin-top:6px"><i style="width:${progressPct(p)}%"></i></div></td><td>${compCell}</td><td>${devB}</td><td class="small muted">${p.lead}</td></tr>`;}).join("");
+  const mkFilters=`<div class="filters" style="margin-bottom:14px"><span class="small muted" style="align-self:center;margin-right:2px;font-weight:600">Market:</span>${mfilt("all","All",PROJECTS.length)}${MARKETS.map(mk=>mfilt(mk,mk,PROJECTS.filter(p=>p.market===mk).length)).join("")}</div>`;
+  return `<div class="grid kpis" style="margin-bottom:16px">${kpi("Active Projects",total,"Across 6 delivery domains","var(--brand)","folder")}${kpi("Avg. Compliance",avgComp+"%",needRemarks?needRemarks+" deviations awaiting remarks":"All confirmed","var(--green)","shield")}${kpi("Open Deviations",allDev,high+" high-risk need action","var(--amber)","alert")}${kpi("Projects At Risk",atRisk,"Compliance below 70%","var(--red)","trend")}</div><div class="card"><h3>Portfolio — Projects & Compliance</h3>${mkFilters}<table><thead><tr><th>Project</th><th>Market</th><th>Domain Model</th><th>Current Phase</th><th>Compliance</th><th>Deviations</th><th>Lead</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="small muted">No projects in this market.</td></tr>'}</tbody></table></div>`;
+}
+
+/* ---- PROJECT TRACKER (editable) ---- */
+function viewProject(){
+  if(!selectedProject)selectedProject=PROJECTS[0].id;
+  const p=PROJECTS.find(x=>x.id===selectedProject),m=MODELS[p.model],cs=complianceStatus(p);
+  if(openState.pid!==selectedProject)openState={pid:selectedProject,set:new Set([p.curPhase-1])};
+  let opts=PROJECTS.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${x.name} — ${x.client}</option>`).join("");
+  let phases="";
+  m.phases.forEach((ph,i)=>{
+    const st=p.statuses[i],due=i<=p.curPhase-1;
+    const isDone=st.every(s=>s==="delivered"),isCur=i===p.curPhase-1,isFuture=i>p.curPhase-1;
+    const cc=isDone?"var(--green)":isCur?"var(--brand)":"#d7deea";
+    const anyMiss=due&&st.some(s=>s==="deviation");
+    let gate=isFuture?`<span class="badge b-grey">Not started</span>`:isDone?`<span class="badge b-green">Gate passed</span>`:anyMiss?`<span class="badge b-red">Gate blocked</span>`:`<span class="badge b-amber">In progress</span>`;
+    let arts=ph.art.map((a,j)=>{
+      const s=st[j],sm=statusMeta[s]||statusMeta.ontrack,deviating=due&&(s==="delayed"||s==="deviation"),rmk=p.remarks[i][j]||"";
+      const dd=delivDate(p,i,j);
+      const dline=!due?"Mandatory deliverable · not yet due":s==="delivered"?`Delivered · planned exit ${fmtD(dd.planned)}`:s==="delayed"?`Planned ${fmtD(dd.planned)} → actual ${fmtD(dd.actual)} · <b style="color:#c4384a">+${dd.slip}d slip</b>`:s==="deviation"?(dd.overdue>0?`Planned ${fmtD(dd.planned)} · <b style="color:#c4384a">${dd.overdue}d overdue</b> · conformance gap`:`Planned ${fmtD(dd.planned)} · conformance gap at gate`):(dd.overdue>0?`Planned ${fmtD(dd.planned)} · <b style="color:#c4384a">${dd.overdue}d overdue</b>`:`On schedule · due ${fmtD(dd.planned)}`);
+      const sel=`<select class="stsel" data-i="${i}" data-j="${j}">`+STATUS_ORDER.map(o=>`<option value="${o}" ${o===s?"selected":""}>${statusMeta[o].label}</option>`).join("")+`</select>`;
+      let row=`<div class="art"><span class="dot" style="background:${sm.dot}"></span><div class="an">${a}<div class="sub">${dline}</div></div>${sel}</div>`;
+      if(deviating){const req=!rmk.trim();row+=`<div class="rmkwrap">${req?'<div class="reqlbl">⚠ Deviation remarks required to confirm compliance</div>':'<div class="okrmk">✓ Deviation remarks recorded</div>'}<input class="rmk ${req?'req':''}" data-i="${i}" data-j="${j}" placeholder="Explain the deviation & corrective action (required)" value="${esc(rmk)}"></div>`;}
+      return row;
+    }).join("");
+    const pP=plannedPD(p,i),aP=actualPD(p,i),eV=effortVar(p,i);
+    const effL=isFuture?`Planned ${pP} PD`:isCur?`Effort ${aP}/${pP} PD · in progress`:`Effort ${aP}/${pP} PD · ${eV>=0?'+':''}${eV}% vs plan`;
+    phases+=`<div class="phase ${openState.set.has(i)?'open':''}"><div class="ph-head" data-ph="${i}"><div class="ph-num" style="background:${cc};color:${isFuture?'#5a6785':'#08101f'}">${isDone?'✓':i+1}</div><div class="ph-title"><b>${ph.n}</b><div class="pm">${st.filter(s=>s==='delivered').length}/${st.length} delivered · ${effL}</div></div>${gate}<span class="caret">▸</span></div><div class="ph-body"><div class="crit"><div class="cbox"><div class="lb">Entry criteria</div>${ph.entry.map(e=>`<div class="li">→ ${e}</div>`).join("")}</div><div class="cbox"><div class="lb">Exit criteria (gate)</div>${ph.exit.map(e=>`<div class="li">✓ ${e}</div>`).join("")}</div></div>${rbpHtml(ph)}<div class="small muted" style="margin:2px 0 6px">Key activities: ${ph.act.join(" · ")}</div>${arts}</div></div>`;
+  });
+  const ds=detectDeviations(p);
+  const devMini=ds.length?ds.map(d=>`<div class="art"><span class="dot" style="background:${d.risk==='high'?'var(--red)':d.risk==='med'?'var(--amber)':'var(--brand)'}"></span><div class="an">${d.artifact}<div class="sub">${d.type}${d.remarks?'':' · <span style="color:#c4384a">remarks needed</span>'}</div></div><span class="badge ${riskMeta[d.risk].b}">${riskMeta[d.risk].l}</span></div>`).join(""):`<div class="small muted" style="padding:8px 0">No deviations flagged.</div>`;
+  const eff=projEffort(p),slipM=maxSlip(p);
+  const compBanner=cs.confirmed?`<div class="banner" style="border-color:#bfe3cd;background:rgba(34,160,90,.10)">✓ <div>Compliance <b>${cs.pct}%</b> — <b>Confirmed</b>. Every deviating deliverable has remarks recorded.</div></div>`:`<div class="banner" style="border-color:#ecd9a8;background:rgba(224,144,15,.10)">⚠ <div>Compliance <b>${cs.pct}%</b> — <b>Provisional</b>. ${cs.needRemarks} deviating deliverable(s) still need remarks before compliance can be confirmed. Set a status and fill remarks below.</div></div>`;
+  return `<div class="field" style="max-width:420px"><label>Select project</label><select id="projSel">${opts}</select></div>${compBanner}<div class="small" style="margin:-2px 0 14px;padding:11px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;color:#33456b;box-shadow:0 1px 2px rgba(16,24,40,.04)"><b>Domain model:</b> ${m.icon} ${m.name} &nbsp;·&nbsp; <b>Current phase:</b> ${m.phases[p.curPhase-1].n} (Phase ${p.curPhase} of 6) &nbsp;·&nbsp; <b>Client:</b> ${p.client} &nbsp;·&nbsp; <b>Market:</b> ${p.market}</div><div class="grid kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:18px"><div class="kpi"><div class="bar" style="background:${cs.pct>=85?'var(--green)':cs.pct>=70?'var(--amber)':'var(--red)'}"></div><div class="kicon" style="color:${cs.pct>=85?'var(--green)':cs.pct>=70?'var(--amber)':'var(--red)'}">${ICON.shield}</div><div class="lab">Compliance</div><div class="val">${cs.pct}%</div><div class="tag">${cs.confirmed?'Confirmed':'Provisional'}</div></div><div class="kpi"><div class="bar" style="background:var(--red)"></div><div class="kicon" style="color:var(--red)">${ICON.alert}</div><div class="lab">Open Deviations</div><div class="val">${ds.length}</div><div class="tag">${ds.filter(d=>d.risk==='high').length} high-risk</div></div><div class="kpi"><div class="bar" style="background:var(--amber)"></div><div class="kicon" style="color:var(--amber)">${ICON.clock}</div><div class="lab">Schedule Slip</div><div class="val">${slipM}d</div><div class="tag">max · due phases · from plan</div></div><div class="kpi"><div class="bar" style="background:var(--brand)"></div><div class="kicon" style="color:var(--brand)">${ICON.trend}</div><div class="lab">Effort vs Baseline</div><div class="val" style="font-size:22px">${eff.ac}/${eff.pl} PD</div><div class="tag">${eff.varPct>=0?'+':''}${eff.varPct}% vs baseline</div></div></div><div class="split"><div class="card"><h3>Phase Tracker — Update Deliverables & Record Deviations</h3><div class="small muted" style="margin:-6px 0 12px">Change a deliverable's status. Anything not <b>Delivered</b> in a due phase is a deviation and requires remarks — compliance stays provisional until all remarks are recorded.</div>${phases}</div><div class="card"><h3>Live Deviations</h3>${devMini}<div style="margin-top:14px"><button class="btn ghost" id="toDevs">View full alerts →</button></div></div></div>`;
+}
+
+/* ---- DEVIATIONS ---- */
+function viewDeviations(){
+  const devs=allDeviations();
+  const counts={all:devs.length,high:devs.filter(d=>d.risk==='high').length,med:devs.filter(d=>d.risk==='med').length,low:devs.filter(d=>d.risk==='low').length};
+  const noRmk=devs.filter(d=>!d.remarks).length;
+  const filt=(k,l)=>`<div class="filt ${devFilter===k?'on':''}" data-f="${k}">${l} (${counts[k]})</div>`;
+  let list=devs.filter(d=>devFilter==="all"||d.risk===devFilter).sort((a,b)=>({high:0,med:1,low:2}[a.risk]-{high:0,med:1,low:2}[b.risk]));
+  let rows=list.map(d=>{const p=PROJECTS.find(x=>x.id===d.pid);
+    const schedCell=d.status==="delayed"?`<b style="color:#9a6410">+${d.slip}d slip</b><div class="small muted">${fmtD(d.planned)} → ${fmtD(d.actual)}</div>`:d.overdue>0?`<b style="color:#c4384a">${d.overdue}d overdue</b><div class="small muted">planned ${fmtD(d.planned)}</div>`:`<span class="muted">conformance</span><div class="small muted">planned ${fmtD(d.planned)}</div>`;
+    const rmkCell=d.remarks?`${esc(d.remarks)}`:`<span class="badge b-red">⚠ required</span>`;
+    return `<tr><td style="vertical-align:top"><b>${p.name}</b><div class="small muted">${p.id} · ${MODELS[p.model].icon} ${MODELS[p.model].name}</div></td><td class="small" style="vertical-align:top">${d.phase}</td><td style="vertical-align:top"><b>${d.artifact}</b><div class="small muted">${d.type}</div></td><td style="vertical-align:top"><span class="badge ${riskMeta[d.risk].b}">${riskMeta[d.risk].l}</span></td><td class="small" style="vertical-align:top">${schedCell}</td><td class="small muted" style="vertical-align:top">${d.cause}</td><td class="small rec" style="vertical-align:top">${d.rec}</td><td class="small" style="vertical-align:top">${rmkCell}</td></tr>`;}).join("");
+  const table=rows?`<div class="card" style="overflow-x:auto"><table style="min-width:1080px"><thead><tr><th>Project</th><th>Phase</th><th>Deliverable / Type</th><th>Risk</th><th>Schedule</th><th>Likely root cause</th><th>Recommended action / best practice</th><th>Remarks</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="card small muted">No deviations at this level.</div>';
+  return `<div class="banner">⚠ <div>Deviations are detected <b>live</b> from deliverable tracking. ${counts.high} high-risk · ${noRmk} still awaiting remarks. Record remarks in the Project Tracker to confirm each project's compliance.</div></div><div class="filters">${filt("all","All")}${filt("high","High")}${filt("med","Medium")}${filt("low","Low")}</div>${table}`;
+}
+
+/* ---------------- EVENTS ---------------- */
+function attach(){
+  if(current==="intake"){
+    const d=$("#drop"),e=$("#doExtract"),c=$("#doClassify"),g=$("#doGovern"),t=$("#toTracker"),r=$("#resetIntake");
+    const ext=()=>{intakeStage=1;render();};
+    if(d)d.onclick=ext;if(e)e.onclick=ext;
+    if(c)c.onclick=()=>{intakeStage=2;render();};
+    if(g)g.onclick=()=>{intakeStage=3;render();};
+    if(t)t.onclick=()=>{selectedProject="P-2041";current="project";render();};
+    if(r)r.onclick=()=>{intakeStage=0;chosenModel=null;render();};
+    document.querySelectorAll(".classopt").forEach(o=>o.onclick=()=>{chosenModel=o.dataset.m;render();});
+    document.querySelectorAll(".ph-head").forEach(h=>h.onclick=()=>h.parentElement.classList.toggle("open"));
+  }
+  if(current==="dashboard"){
+    document.querySelectorAll(".filt[data-mk]").forEach(f=>f.onclick=()=>{marketFilter=f.dataset.mk;render();});
+    document.querySelectorAll("tr.rowc").forEach(row=>row.onclick=()=>{selectedProject=row.dataset.pid;current="project";render();});
+  }
+  if(current==="project"){
+    const sel=$("#projSel");if(sel)sel.onchange=ev=>{selectedProject=ev.target.value;render();};
+    document.querySelectorAll(".ph-head").forEach(h=>h.onclick=()=>{const idx=+h.dataset.ph;if(openState.set.has(idx))openState.set.delete(idx);else openState.set.add(idx);h.parentElement.classList.toggle("open");});
+    document.querySelectorAll(".stsel").forEach(s=>s.onchange=ev=>{ev.stopPropagation();const p=PROJECTS.find(x=>x.id===selectedProject);p.statuses[+ev.target.dataset.i][+ev.target.dataset.j]=ev.target.value;render();});
+    document.querySelectorAll(".stsel").forEach(s=>s.onclick=ev=>ev.stopPropagation());
+    document.querySelectorAll(".rmk").forEach(inp=>{inp.onchange=ev=>{const p=PROJECTS.find(x=>x.id===selectedProject);p.remarks[+ev.target.dataset.i][+ev.target.dataset.j]=ev.target.value;render();};inp.onclick=ev=>ev.stopPropagation();});
+    const td=$("#toDevs");if(td)td.onclick=()=>{current="deviations";render();};
+  }
+  if(current==="deviations")document.querySelectorAll(".filt").forEach(f=>f.onclick=()=>{devFilter=f.dataset.f;render();});
+}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{current=b.dataset.view;render();});
+render();
+</script>
+</body>
+</html>
