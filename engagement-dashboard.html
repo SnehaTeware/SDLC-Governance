@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critical Engagement Dashboard — Template</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f4f6f9; --card:#ffffff; --ink:#1c2434; --muted:#8493a8; --line:#e2e8f0;
+  --brand:#0b3d6b; --brand2:#1266b3; --accent:#eef4fb;
+  --red:#e0342b; --red-bg:#fdecec; --amber:#e39a12; --amber-bg:#fef6e6; --green:#1a9d55; --green-bg:#e8f6ee; --blue:#1266b3; --blue-bg:#e7f0fa;
+  --shadow:0 1px 3px rgba(16,32,64,.08),0 1px 2px rgba(16,32,64,.04);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:13px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding:20px}
+header.top{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;border-radius:14px;padding:20px 24px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px}
+header.top h1{margin:0;font-size:20px;letter-spacing:.2px}
+header.top .sub{opacity:.85;font-size:12.5px;margin-top:4px}
+.hdr-meta{display:flex;gap:22px;flex-wrap:wrap;text-align:right}
+.hdr-meta .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;opacity:.75}
+.hdr-meta .v{font-size:15px;font-weight:600;margin-top:4px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.toolbar button{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer}
+.toolbar button.ghost{background:#fff;color:var(--brand)}
+.toolbar button:hover{filter:brightness(1.08)}
+.toolbar .hint{font-size:11.5px;color:var(--muted)}
+.section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px;box-shadow:var(--shadow)}
+.section h2{margin:0 0 12px;font-size:14px;color:var(--brand);display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--accent);padding-bottom:8px}
+.section h2 .num{background:var(--brand);color:#fff;width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.section h2 .add{margin-left:auto;font-size:11px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--brand2);border-radius:6px;padding:3px 9px;cursor:pointer}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:12.3px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--accent);color:var(--brand);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+/* editable cells */
+[contenteditable]{outline:none;border-radius:4px;min-height:18px;transition:background .12s}
+[contenteditable]:hover{background:#f8fafc}
+[contenteditable]:focus{background:#fffbe9;box-shadow:inset 0 0 0 2px #ffe08a}
+[contenteditable]:empty:before{content:attr(data-ph);color:#b4c0d0;font-style:italic}
+td[contenteditable]{cursor:text}
+select.rag{border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:11px;font-weight:600;background:#fff;cursor:pointer}
+select.rag.R{color:var(--red);background:var(--red-bg)} select.rag.A{color:var(--amber);background:var(--amber-bg)}
+select.rag.G{color:var(--green);background:var(--green-bg)} select.rag.B{color:var(--blue);background:var(--blue-bg)} select.rag.NA{color:var(--muted)}
+select.stat{border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;background:#fff;cursor:pointer}
+select.stat.Done{color:var(--green);background:var(--green-bg)} select.stat.Prog{color:var(--amber);background:var(--amber-bg)}
+select.stat.NS{color:var(--blue);background:var(--blue-bg)} select.stat.Risk{color:var(--red);background:var(--red-bg)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.kpi .val{font-size:20px;font-weight:700;margin-top:4px}
+.chart-box{position:relative;height:230px}
+.chart-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b4c0d0;font-size:12px;text-align:center;pointer-events:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%}
+.dot.R{background:var(--red)} .dot.A{background:var(--amber)} .dot.G{background:var(--green)}
+.delrow{color:#c4ccd7;cursor:pointer;font-weight:700;user-select:none}
+.delrow:hover{color:var(--red)}
+ul.crit{margin:0;padding-left:16px} ul.crit li{margin:4px 0}
+footer{margin:20px 4px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.note{font-size:11px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div style="flex:1;min-width:260px">
+      <h1><span contenteditable data-ph="Project name…"></span></h1>
+      <div class="sub"><span contenteditable data-ph="Client / account…"></span> &nbsp;•&nbsp; Fixed Price &nbsp;•&nbsp; CitiusTech</div>
+      <div class="toolbar">
+        <button onclick="refreshCharts()">↻ Refresh Charts</button>
+        <button onclick="exportExcel()">⬇ Download as Excel</button>
+        <button class="ghost" onclick="window.print()">⎙ Print / Save PDF</button>
+        <span class="hint">Fill in the fields, then Download as Excel to save a workbook (put it on SharePoint). RAG &amp; status use dropdowns.</span>
+      </div>
+    </div>
+    <div class="hdr-meta">
+      <div><div class="k">Reporting Period</div><div class="v"><span contenteditable data-ph="e.g. Jun 2026"></span></div></div>
+      <div><div class="k">Overall Health</div><div class="v"><select class="rag NA" onchange="ragColor(this)"><option value="NA">—</option><option value="G">Green</option><option value="A">Amber</option><option value="R">Red</option></select></div></div>
+      <div><div class="k">Prev. Status</div><div class="v"><select class="rag NA" onchange="ragColor(this)"><option value="NA">—</option><option value="G">Green</option><option value="A">Amber</option><option value="R">Red</option></select></div></div>
+    </div>
+  </header>
+
+  <!-- 1. PROJECT DETAILS -->
+  <div class="section">
+    <h2><span class="num">1</span> Project Details &amp; Customer Success Criteria</h2>
+    <div class="grid g2">
+      <div>
+        <table>
+          <tr><th>Attribute</th><th>Detail</th></tr>
+          <tr><td>Project Name</td><td contenteditable data-ph="…"></td></tr>
+          <tr><td>Client / Account</td><td contenteditable data-ph="…"></td></tr>
+          <tr><td>Engagement Type</td><td contenteditable data-ph="Fixed Price"></td></tr>
+          <tr><td>Engagement Manager</td><td contenteditable data-ph="…"></td></tr>
+          <tr><td>Delivery Lead / Architect</td><td contenteditable data-ph="…"></td></tr>
+          <tr><td>Start – End</td><td contenteditable data-ph="dd-mmm-yy → dd-mmm-yy"></td></tr>
+          <tr><td>Duration / Elapsed</td><td contenteditable data-ph="… months / … months"></td></tr>
+          <tr><td>Team Size</td><td contenteditable data-ph="… FTE"></td></tr>
+          <tr><td>Tech Stack</td><td contenteditable data-ph="…"></td></tr>
+        </table>
+      </div>
+      <div>
+        <table>
+          <tr><th style="width:60%">Customer Success Criteria</th><th>Target / Measure</th></tr>
+          <tbody id="tbl-criteria">
+            <tr><td contenteditable data-ph="Criterion…"></td><td contenteditable data-ph="Target…"></td><td style="width:22px"><span class="delrow" onclick="delRow(this)">✕</span></td></tr>
+            <tr><td contenteditable data-ph="Criterion…"></td><td contenteditable data-ph="Target…"></td><td><span class="delrow" onclick="delRow(this)">✕</span></td></tr>
+            <tr><td contenteditable data-ph="Criterion…"></td><td contenteditable data-ph="Target…"></td><td><span class="delrow" onclick="delRow(this)">✕</span></td></tr>
+          </tbody>
+        </table>
+        <div class="note">＋ <a href="#" onclick="addRow('tbl-criteria',2);return false;">Add criterion</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. RAG TREND -->
+  <div class="section">
+    <h2><span class="num">2</span> Project Status — RAG Trend (Current + Last 3 Instances)</h2>
+    <table>
+      <tr>
+        <th>Dimension</th>
+        <th style="text-align:center">Period-3</th><th style="text-align:center">Period-2</th>
+        <th style="text-align:center">Period-1</th><th style="text-align:center">Current</th>
+        <th>Movement / Commentary</th>
+      </tr>
+      <tbody id="tbl-rag">
+        <!-- rows injected -->
+      </tbody>
+    </table>
+    <div class="legend">
+      <span><span class="dot G"></span> Green — On track</span>
+      <span><span class="dot A"></span> Amber — At risk</span>
+      <span><span class="dot R"></span> Red — Off track</span>
+    </div>
+  </div>
+
+  <!-- 3. FINANCIALS -->
+  <div class="section">
+    <h2><span class="num">3</span> Financials</h2>
+    <div class="grid g2">
+      <table>
+        <tr><th>Financial Line</th><th class="num">Amount (USD)</th></tr>
+        <tr><td>Original SOW value</td><td class="num" contenteditable data-fin="sow" data-ph="0" oninput="refreshCharts()"></td></tr>
+        <tr><td>Approved change requests (CR)</td><td class="num" contenteditable data-fin="cr" data-ph="0" oninput="refreshCharts()"></td></tr>
+        <tr><td><b>Revised approved revenue (SOW + CR)</b></td><td class="num" id="fin-revised"><b>—</b></td></tr>
+        <tr><td>Unapproved / pending changes</td><td class="num" contenteditable data-fin="unapp" data-ph="0" oninput="refreshCharts()"></td></tr>
+        <tr><td>Recognized revenue to date</td><td class="num" contenteditable data-ph="0"></td></tr>
+        <tr><td>Cost incurred to date</td><td class="num" contenteditable data-ph="0"></td></tr>
+        <tr><td>Projected margin at completion (%)</td><td class="num" contenteditable data-ph="0"></td></tr>
+      </table>
+      <div class="chart-box"><canvas id="finChart"></canvas><div class="chart-empty" id="finEmpty">Enter SOW / CR / pending values, then Refresh Charts</div></div>
+    </div>
+    <div class="note">Enter numbers only (no $ or commas). Revised revenue auto-calculates.</div>
+  </div>
+
+  <!-- 4. PERFORMANCE METRICS -->
+  <div class="section">
+    <h2><span class="num">4</span> Performance Metrics — Planned vs Actual &amp; Deviation</h2>
+    <table>
+      <tr><th>Metric</th><th class="num">Planned</th><th class="num">Actual</th><th class="num">Deviation</th><th class="num">% Deviation</th></tr>
+      <tbody id="tbl-perf">
+        <!-- rows injected -->
+      </tbody>
+    </table>
+    <div class="note">＋ <a href="#" onclick="addPerf();return false;">Add metric</a> &nbsp;·&nbsp; Deviation &amp; % auto-calculate from planned/actual.</div>
+  </div>
+
+  <!-- 5. MILESTONE TRACKING -->
+  <div class="section">
+    <h2><span class="num">5</span> Milestone &amp; Deliverable Tracking</h2>
+    <table>
+      <tr>
+        <th>Milestone</th><th>Deliverable</th><th style="text-align:center">Status</th>
+        <th class="num">Plan Date</th><th class="num">Actual/Fcst</th><th class="num">Var (d)</th><th>Reason for Delay / Note</th><th></th>
+      </tr>
+      <tbody id="tbl-ms"><!-- rows injected --></tbody>
+    </table>
+    <div class="note">＋ <a href="#" onclick="addMs();return false;">Add milestone</a></div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="section" style="margin:0;background:var(--green-bg);border-color:#cdeadb">
+        <h2 style="border-color:#cdeadb;color:var(--green)"><span class="num" style="background:var(--green)">✓</span> Key Accomplishments</h2>
+        <ul class="crit"><li contenteditable data-ph="…"></li><li contenteditable data-ph="…"></li><li contenteditable data-ph="…"></li></ul>
+      </div>
+      <div class="section" style="margin:0;background:var(--amber-bg);border-color:#f2e0b8">
+        <h2 style="border-color:#f2e0b8;color:var(--amber)"><span class="num" style="background:var(--amber)">!</span> Help Needed</h2>
+        <ul class="crit"><li contenteditable data-ph="…"></li><li contenteditable data-ph="…"></li><li contenteditable data-ph="…"></li></ul>
+      </div>
+      <div class="section" style="margin:0;background:var(--blue-bg);border-color:#c6ddf5">
+        <h2 style="border-color:#c6ddf5;color:var(--blue)"><span class="num" style="background:var(--blue)">→</span> Focus Areas — Next Period</h2>
+        <ul class="crit"><li contenteditable data-ph="…"></li><li contenteditable data-ph="…"></li><li contenteditable data-ph="…"></li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. RISKS -->
+  <div class="section">
+    <h2><span class="num">6</span> Risks &amp; Mitigations</h2>
+    <table>
+      <tr><th>ID</th><th>Risk</th><th style="text-align:center">Prob</th><th style="text-align:center">Impact</th><th style="text-align:center">Exposure</th><th>Mitigation</th><th>Owner</th><th></th></tr>
+      <tbody id="tbl-risk"><!-- rows injected --></tbody>
+    </table>
+    <div class="note">＋ <a href="#" onclick="addRisk();return false;">Add risk</a></div>
+  </div>
+
+  <!-- 7. FOCUS AREA / DEPENDENCY -->
+  <div class="section">
+    <h2><span class="num">7</span> Focus Area &amp; Dependency Health (RAG)</h2>
+    <div class="grid g2">
+      <div>
+        <table>
+          <tr><th>Key Focus Area</th><th style="text-align:center">RAG</th><th>Commentary</th></tr>
+          <tbody id="tbl-focus"><!-- rows injected --></tbody>
+        </table>
+        <div class="note">＋ <a href="#" onclick="addFocus();return false;">Add focus area</a></div>
+      </div>
+      <div>
+        <table>
+          <tr><th>Dependency / Governance</th><th style="text-align:center">RAG</th><th>Owner &amp; Cadence</th></tr>
+          <tbody id="tbl-dep"><!-- rows injected --></tbody>
+        </table>
+        <div class="note">＋ <a href="#" onclick="addDep();return false;">Add dependency</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. VARIANCE DETAIL -->
+  <div class="section">
+    <h2><span class="num">8</span> Variance Detail — Effort / Revenue / Schedule per Milestone</h2>
+    <table>
+      <tr>
+        <th>Milestone</th>
+        <th class="num">Eff Plan</th><th class="num">Eff Act</th><th class="num">Eff Var%</th>
+        <th class="num">Rev Plan</th><th class="num">Rev Act</th><th class="num">Rev Var%</th>
+        <th class="num">Sch Var (d)</th><th style="text-align:center">RAG</th><th></th>
+      </tr>
+      <tbody id="tbl-var"><!-- rows injected --></tbody>
+      <tfoot>
+        <tr style="background:var(--accent);font-weight:700">
+          <td>OVERALL</td>
+          <td class="num" id="ov-ep">—</td><td class="num" id="ov-ea">—</td><td class="num" id="ov-ev">—</td>
+          <td class="num" id="ov-rp">—</td><td class="num" id="ov-ra">—</td><td class="num" id="ov-rv">—</td>
+          <td class="num" id="ov-sv">—</td><td style="text-align:center">
+            <select class="rag NA" onchange="ragColor(this)"><option value="NA">—</option><option value="G">Green</option><option value="A">Amber</option><option value="R">Red</option></select>
+          </td><td></td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="note">＋ <a href="#" onclick="addVar();return false;">Add milestone row</a> &nbsp;·&nbsp; Variance %, totals &amp; charts recalc on Refresh.</div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="chart-box"><canvas id="varChart"></canvas><div class="chart-empty" id="varEmpty">Fill variance rows, then Refresh Charts</div></div>
+      <div class="chart-box"><canvas id="pvaChart"></canvas><div class="chart-empty" id="pvaEmpty">Fill effort/revenue plan &amp; actual, then Refresh Charts</div></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Blank template — enter live project figures. Prepared by Sneha Teware.</span>
+    <span>CitiusTech · Fixed Price Engagement Governance</span>
+  </footer>
+
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+function ragSelect(v){v=v||'NA';return '<select class="rag '+v+'" onchange="ragColor(this)"><option value="NA"'+sel(v,'NA')+'>—</option><option value="G"'+sel(v,'G')+'>Green</option><option value="A"'+sel(v,'A')+'>Amber</option><option value="R"'+sel(v,'R')+'>Red</option></select>';}
+function levelSelect(){return '<select class="rag NA" onchange="ragColor(this)"><option value="NA">—</option><option value="G">Low</option><option value="A">Med</option><option value="R">High</option></select>';}
+function statSelect(){return '<select class="stat NS" onchange="statColor(this)"><option value="NS" data-c="NS">Not Started</option><option value="Prog" data-c="Prog">In Progress</option><option value="Done" data-c="Done">Done</option><option value="Risk" data-c="Risk">At Risk</option></select>';}
+function sel(v,o){return v===o?' selected':'';}
+function ragColor(s){s.className='rag '+s.value;}
+function statColor(s){s.className='stat '+s.value;}
+function ed(ph){return '<td contenteditable data-ph="'+(ph||'…')+'"></td>';}
+function edn(ph,attr){return '<td class="num" contenteditable data-ph="'+(ph||'0')+'"'+(attr||'')+'></td>';}
+function del(){return '<td style="width:22px"><span class="delrow" onclick="delRow(this)">✕</span></td>';}
+function delRow(x){var tr=x.closest('tr');tr.parentNode.removeChild(tr);}
+function addRow(id,cols){var b=document.getElementById(id);var tr=document.createElement('tr');var h='';for(var i=0;i<cols;i++)h+=ed();h+=del();tr.innerHTML=h;b.appendChild(tr);}
+
+/* ---------- Section 2: RAG trend ---------- */
+(function(){var dims=['Overall','Schedule','Effort / Cost','Scope','Quality','Customer Satisfaction'];
+var b=document.getElementById('tbl-rag');
+dims.forEach(function(d){var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+d+'</td>'+
+    '<td style="text-align:center">'+ragSelect()+'</td>'.repeat(4)+
+    '<td contenteditable data-ph="Movement / commentary…"></td>';
+  b.appendChild(tr);});})();
+
+/* ---------- Section 4: performance ---------- */
+function perfRow(name){var tr=document.createElement('tr');
+  tr.innerHTML='<td contenteditable data-ph="'+(name||'Metric…')+'">'+(name||'')+'</td>'+
+   '<td class="num" contenteditable data-ph="0" oninput="calcPerf(this)"></td>'+
+   '<td class="num" contenteditable data-ph="0" oninput="calcPerf(this)"></td>'+
+   '<td class="num dev">—</td><td class="num pct">—</td>'+del();
+  return tr;}
+function addPerf(){document.getElementById('tbl-perf').appendChild(perfRow());}
+function calcPerf(cell){var tr=cell.closest('tr');var tds=tr.children;
+  var p=num(tds[1]),a=num(tds[2]);
+  if(p===null||a===null){tds[3].textContent='—';tds[4].textContent='—';return;}
+  var dv=a-p;tds[3].textContent=(dv>0?'+':'')+round(dv);
+  tds[4].textContent=p!==0?((dv/p*100>0?'+':'')+round(dv/p*100)+'%'):'—';
+  color(tds[3],dv);color(tds[4],dv);}
+(function(){var m=['Effort (person-days)','Schedule (elapsed weeks)','Revenue recognized','Milestones completed','Defect density','Velocity'];
+var b=document.getElementById('tbl-perf');m.forEach(function(x){b.appendChild(perfRow(x));});})();
+
+/* ---------- Section 5: milestones ---------- */
+function msRow(){var tr=document.createElement('tr');
+  tr.innerHTML=ed('Milestone…')+ed('Deliverable…')+'<td style="text-align:center">'+statSelect()+'</td>'+
+   edn('dd-mmm')+edn('dd-mmm')+edn('0')+ed('Reason / note…')+del();
+  return tr;}
+function addMs(){document.getElementById('tbl-ms').appendChild(msRow());}
+for(var i=0;i<5;i++)addMs();
+
+/* ---------- Section 6: risks ---------- */
+function riskRow(){var tr=document.createElement('tr');
+  tr.innerHTML=ed('ID')+ed('Risk description…')+'<td style="text-align:center">'+levelSelect()+'</td>'+
+   '<td style="text-align:center">'+levelSelect()+'</td>'+'<td style="text-align:center">'+ragSelect()+'</td>'+
+   ed('Mitigation…')+ed('Owner…')+del();
+  return tr;}
+function addRisk(){document.getElementById('tbl-risk').appendChild(riskRow());}
+for(var i=0;i<3;i++)addRisk();
+
+/* ---------- Section 7: focus & dependencies ---------- */
+function faRow(ph){var tr=document.createElement('tr');
+  tr.innerHTML='<td contenteditable data-ph="'+(ph||'…')+'">'+(ph||'')+'</td>'+
+   '<td style="text-align:center">'+ragSelect()+'</td>'+ed('Commentary…')+del();
+  return tr;}
+function addFocus(){document.getElementById('tbl-focus').appendChild(faRow());}
+function addDep(){document.getElementById('tbl-dep').appendChild(faRow());}
+['Customer Context & Relationship','Infrastructure & Environments','Scope Boundaries','Data Quality & Migration','Team & Staffing'].forEach(function(x){document.getElementById('tbl-focus').appendChild(faRow(x));});
+['Client SME availability','Change-request governance','InfoSec / security review','Steering committee','Third-party / vendor'].forEach(function(x){document.getElementById('tbl-dep').appendChild(faRow(x));});
+
+/* ---------- Section 8: variance ---------- */
+function varRow(){var tr=document.createElement('tr');
+  tr.innerHTML=ed('Milestone…')+
+   edn('0',' oninput="calcVar(this)"')+edn('0',' oninput="calcVar(this)"')+'<td class="num ev">—</td>'+
+   edn('0',' oninput="calcVar(this)"')+edn('0',' oninput="calcVar(this)"')+'<td class="num rv">—</td>'+
+   edn('0')+'<td style="text-align:center">'+ragSelect()+'</td>'+del();
+  return tr;}
+function addVar(){document.getElementById('tbl-var').appendChild(varRow());}
+for(var i=0;i<5;i++)addVar();
+function calcVar(cell){var tr=cell.closest('tr');var t=tr.children;
+  var ep=num(t[1]),ea=num(t[2]),rp=num(t[4]),ra=num(t[5]);
+  if(ep!==null&&ea!==null&&ep!==0){var d=(ea-ep)/ep*100;t[3].textContent=(d>0?'+':'')+round(d)+'%';color(t[3],d);}else t[3].textContent='—';
+  if(rp!==null&&ra!==null&&rp!==0){var d2=(ra-rp)/rp*100;t[6].textContent=(d2>0?'+':'')+round(d2)+'%';color(t[6],-d2);}else t[6].textContent='—';
+}
+
+/* ---------- numeric utils ---------- */
+function num(td){var v=(td.textContent||'').replace(/[$,%\s]/g,'');if(v==='')return null;var n=parseFloat(v);return isNaN(n)?null:n;}
+function round(n){return Math.round(n*10)/10;}
+function color(td,v){td.style.color=v>0?'#e0342b':(v<0?'#1a9d55':'#8493a8');}
+
+/* ---------- charts ---------- */
+var finC,varC,pvaC;
+function refreshCharts(){
+  // financials
+  var sow=num(document.querySelector('[data-fin=sow]'))||0,
+      cr=num(document.querySelector('[data-fin=cr]'))||0,
+      un=num(document.querySelector('[data-fin=unapp]'))||0;
+  document.getElementById('fin-revised').innerHTML='<b>'+((sow+cr)?fmt(sow+cr):'—')+'</b>';
+  if(sow||cr||un){document.getElementById('finEmpty').style.display='none';
+    finC=upd(finC,'finChart','doughnut',{labels:['Original SOW','Approved CR','Unapproved (at risk)'],
+      datasets:[{data:[sow,cr,un],backgroundColor:['#0b3d6b','#1a9d55','#e39a12'],borderWidth:2,borderColor:'#fff'}]},
+      {cutout:'58%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},title:{display:true,text:'Revenue Composition',color:'#0b3d6b',font:{size:12}}}});}
+
+  // variance rows
+  var labels=[],ev=[],rv=[],ep=0,ea=0,rp=0,ra=0,sv=0,hasV=false;
+  document.querySelectorAll('#tbl-var tr').forEach(function(tr){var t=tr.children;
+    var name=(t[0].textContent||'').trim();var _ep=num(t[1]),_ea=num(t[2]),_rp=num(t[4]),_ra=num(t[5]),_sv=num(t[7]);
+    if(name||_ep!==null||_ea!==null){hasV=true;labels.push(name||'—');
+      ev.push(_ep&&_ea?round((_ea-_ep)/_ep*100):0);
+      rv.push(_rp&&_ra?round((_ra-_rp)/_rp*100):0);
+      ep+=_ep||0;ea+=_ea||0;rp+=_rp||0;ra+=_ra||0;sv+=_sv||0;}
+  });
+  // overall footer
+  set('ov-ep',ep||'—');set('ov-ea',ea||'—');
+  set('ov-ev',ep?((ea-ep)/ep*100>0?'+':'')+round((ea-ep)/ep*100)+'%':'—');
+  set('ov-rp',rp||'—');set('ov-ra',ra||'—');
+  set('ov-rv',rp?((ra-rp)/rp*100>0?'+':'')+round((ra-rp)/rp*100)+'%':'—');
+  set('ov-sv',sv||'—');
+  if(hasV&&labels.length){document.getElementById('varEmpty').style.display='none';
+    varC=upd(varC,'varChart','bar',{labels:labels,datasets:[
+      {label:'Effort Var %',data:ev,backgroundColor:'#e0342b'},
+      {label:'Revenue Var %',data:rv,backgroundColor:'#1266b3'}]},
+      {plugins:{legend:{position:'top',labels:{boxWidth:12,font:{size:11}}},title:{display:true,text:'Variance % by Milestone',color:'#0b3d6b',font:{size:12}}}});}
+
+  // plan vs actual (effort+revenue totals)
+  if(ep||ea||rp||ra){document.getElementById('pvaEmpty').style.display='none';
+    pvaC=upd(pvaC,'pvaChart','bar',{labels:['Effort','Revenue'],datasets:[
+      {label:'Planned',data:[ep,rp],backgroundColor:'#1266b3'},
+      {label:'Actual',data:[ea,ra],backgroundColor:'#e39a12'}]},
+      {plugins:{legend:{position:'top',labels:{boxWidth:12,font:{size:11}}},title:{display:true,text:'Planned vs Actual (totals)',color:'#0b3d6b',font:{size:12}}}});}
+}
+function set(id,v){document.getElementById(id).textContent=v;}
+function fmt(n){return n.toLocaleString();}
+function upd(inst,id,type,data,extra){if(inst)inst.destroy();
+  var o=Object.assign({responsive:true,maintainAspectRatio:false},extra||{});
+  if(type==='bar')o.scales={x:{grid:{color:'#e2e8f0'},ticks:{font:{size:10}}},y:{grid:{color:'#e2e8f0'},ticks:{font:{size:10}}}};
+  return new Chart(document.getElementById(id),{type:type,data:data,options:o});}
+
+/* ---------- Export to Excel (client-side, SpreadsheetML — no library) ---------- */
+function xmlEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function cellText(el){var s=el.querySelector('select');if(s)return s.options[s.selectedIndex].text;return (el.textContent||'').trim();}
+function cellStyle(el){var s=el.querySelector('select');if(!s)return null;var v=s.value;
+  if(v==='G'||v==='Done')return 'sG';if(v==='A'||v==='Prog')return 'sA';
+  if(v==='R'||v==='Risk')return 'sR';if(v==='B'||v==='NS')return 'sB';return null;}
+function isNum(t){return /^-?\d+(\.\d+)?$/.test(t.replace(/[,\s]/g,''));}
+function cellXml(el,forceHdr){
+  var txt=cellText(el);var sid=forceHdr?'sHdr':cellStyle(el);
+  var type='String',val=xmlEsc(txt);
+  if(!forceHdr && isNum(txt)){type='Number';val=txt.replace(/[,\s]/g,'');}
+  return '<Cell'+(sid?' ss:StyleID="'+sid+'"':'')+'><Data ss:Type="'+type+'">'+val+'</Data></Cell>';
+}
+function rowXml(cells,forceHdr){
+  var out='<Row>';
+  cells.forEach(function(c){ if(c.querySelector&&c.querySelector('.delrow'))return; // skip delete col
+    out+=cellXml(c,forceHdr);});
+  return out+'</Row>';
+}
+function sheetFromTable(name,tbl){
+  var xml='<Worksheet ss:Name="'+xmlEsc(name.slice(0,31))+'"><Table>';
+  var rows=tbl.querySelectorAll('tr');
+  rows.forEach(function(tr){
+    var cells=Array.prototype.slice.call(tr.children);
+    var isHead=tr.querySelector('th')!==null;
+    xml+=rowXml(cells,isHead);
+  });
+  xml+='</Table></Worksheet>';return xml;
+}
+function exportExcel(){
+  refreshCharts(); // ensure calc columns filled
+  var styles='<Styles>'+
+    '<Style ss:ID="Default"><Font ss:FontName="Arial" ss:Size="10"/><Alignment ss:Vertical="Top" ss:WrapText="1"/></Style>'+
+    '<Style ss:ID="sHdr"><Font ss:FontName="Arial" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0B3D6B" ss:Pattern="Solid"/></Style>'+
+    '<Style ss:ID="sTitle"><Font ss:FontName="Arial" ss:Bold="1" ss:Size="13" ss:Color="#0B3D6B"/></Style>'+
+    '<Style ss:ID="sG"><Font ss:FontName="Arial" ss:Bold="1" ss:Color="#1A9D55"/><Interior ss:Color="#E8F6EE" ss:Pattern="Solid"/></Style>'+
+    '<Style ss:ID="sA"><Font ss:FontName="Arial" ss:Bold="1" ss:Color="#B9760A"/><Interior ss:Color="#FEF6E6" ss:Pattern="Solid"/></Style>'+
+    '<Style ss:ID="sR"><Font ss:FontName="Arial" ss:Bold="1" ss:Color="#E0342B"/><Interior ss:Color="#FDECEC" ss:Pattern="Solid"/></Style>'+
+    '<Style ss:ID="sB"><Font ss:FontName="Arial" ss:Bold="1" ss:Color="#1266B3"/><Interior ss:Color="#E7F0FA" ss:Pattern="Solid"/></Style>'+
+    '</Styles>';
+
+  var body='';
+  var used={};
+  // Cover sheet: header fields
+  var proj=document.querySelector('header.top h1 [contenteditable]');
+  var client=document.querySelector('header.top .sub [contenteditable]');
+  var editas=document.querySelectorAll('header.top .hdr-meta [contenteditable]');
+  var health=document.querySelectorAll('header.top .hdr-meta select');
+  body+='<Worksheet ss:Name="Cover"><Table>'+
+    '<Row><Cell ss:StyleID="sTitle"><Data ss:Type="String">Critical Engagement Dashboard</Data></Cell></Row>'+
+    '<Row><Cell><Data ss:Type="String">Project</Data></Cell><Cell><Data ss:Type="String">'+xmlEsc(proj?proj.textContent.trim():'')+'</Data></Cell></Row>'+
+    '<Row><Cell><Data ss:Type="String">Client</Data></Cell><Cell><Data ss:Type="String">'+xmlEsc(client?client.textContent.trim():'')+'</Data></Cell></Row>'+
+    '<Row><Cell><Data ss:Type="String">Engagement Type</Data></Cell><Cell><Data ss:Type="String">Fixed Price</Data></Cell></Row>'+
+    '<Row><Cell><Data ss:Type="String">Reporting Period</Data></Cell><Cell><Data ss:Type="String">'+xmlEsc(editas[0]?editas[0].textContent.trim():'')+'</Data></Cell></Row>'+
+    '<Row><Cell><Data ss:Type="String">Overall Health</Data></Cell><Cell ss:StyleID="'+(cellStyle(health[0].parentNode)||'')+'"><Data ss:Type="String">'+xmlEsc(health[0].options[health[0].selectedIndex].text)+'</Data></Cell></Row>'+
+    '</Table></Worksheet>';
+
+  document.querySelectorAll('.section').forEach(function(sec){
+    var h2=sec.querySelector('h2');if(!h2)return;
+    var base=h2.textContent.replace(/^\s*[\d✓!→]+\s*/,'').replace(/[\\\/\?\*\[\]:]/g,' ').trim();
+    var tbls=sec.querySelectorAll('table');
+    tbls.forEach(function(t,i){
+      var nm=base+(tbls.length>1?' '+(i+1):'');
+      var key=nm.slice(0,31);var n=1;while(used[key]){n++;key=(nm.slice(0,28)+' '+n);}used[key]=1;
+      body+=sheetFromTable(key,t);
+    });
+    // capture editable bullet lists (accomplishments/help/focus)
+    var lists=sec.querySelectorAll('ul.crit');
+    if(lists.length && !tbls.length){
+      var nm=base.slice(0,31);var key=nm;var n=1;while(used[key]){n++;key=nm.slice(0,28)+' '+n;}used[key]=1;
+      var xml='<Worksheet ss:Name="'+xmlEsc(key)+'"><Table>';
+      lists.forEach(function(ul){ul.querySelectorAll('li').forEach(function(li){
+        xml+='<Row><Cell><Data ss:Type="String">'+xmlEsc((li.textContent||'').trim())+'</Data></Cell></Row>';});});
+      xml+='</Table></Worksheet>';body+=xml;
+    }
+  });
+
+  var wb='<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n'+
+    '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" '+
+    'xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" '+
+    'xmlns:html="http://www.w3.org/TR/REC-html40">'+styles+body+'</Workbook>';
+
+  var blob=new Blob([wb],{type:'application/vnd.ms-excel'});
+  var a=document.createElement('a');
+  var pj=(proj&&proj.textContent.trim())?proj.textContent.trim().replace(/[^\w\-]+/g,'_'):'Engagement';
+  a.download='Engagement_Dashboard_'+pj+'.xls';
+  a.href=URL.createObjectURL(blob);
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+}
+</script>
+</body>
+</html>
